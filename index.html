@@ -204,20 +204,26 @@
                                 <i class="fa-solid fa-microchip"></i>
                             </div>
                             <select id="new-cat-icon" onchange="updateIconPreview('new-cat-icon', 'new-cat-icon-preview')" class="px-3.5 py-3 rounded-xl border border-slate-700/80 bg-[#1e293b]/80 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="fa-microchip">IC / Chip</option>
-                                <option value="fa-battery-half">Tụ điện</option>
                                 <option value="fa-wave-square">Điện trở</option>
+                                <option value="fa-battery-half">Tụ điện</option>
+                                <option value="fa-ring">Cuộn cảm</option>
+                                <option value="fa-right-to-bracket">Diode</option>
+                                <option value="fa-lightbulb">LED</option>
+                                <option value="fa-microchip">MCU / IC / Chip</option>
                                 <option value="fa-bolt">Transistor / MOSFET</option>
-                                <option value="fa-lightbulb">Diode / LED</option>
+                                <option value="fa-plug">Connector / Jack</option>
                                 <option value="fa-toggle-on">Relay / Công tắc</option>
-                                <option value="fa-plug">Jack / Connector</option>
-                                <option value="fa-compass-drafting">Thạch anh / Sensor</option>
-                                <option value="fa-sd-card">Bộ nhớ / Module</option>
+                                <option value="fa-diamond">Thạch anh</option>
+                                <option value="fa-compass-drafting">Cảm biến / Sensor</option>
+                                <option value="fa-shield-halved">Cầu chì / Bảo vệ</option>
+                                <option value="fa-wifi">Module / RF / WiFi</option>
+                                <option value="fa-sd-card">Bộ nhớ / Thẻ nhớ</option>
                                 <option value="fa-volume-high">Còi / Loa</option>
                                 <option value="fa-fan">Quạt / Tản nhiệt</option>
                                 <option value="fa-display">Màn hình</option>
                                 <option value="fa-screwdriver-wrench">Công cụ / Phụ kiện</option>
-                                <option value="fa-wifi">RF / Không dây</option>
+                                <option value="custom">Tự nhập class icon...</option>
+
                             </select>
                         </div>
                         <select id="new-cat-color" class="px-4 py-3 rounded-xl border border-slate-700/80 bg-[#1e293b]/80 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -370,20 +376,24 @@
         ];
 
         const ICON_OPTIONS = [
-            { value: 'fa-microchip', label: 'IC / Chip' },
-            { value: 'fa-battery-half', label: 'Tụ điện' },
             { value: 'fa-wave-square', label: 'Điện trở' },
+            { value: 'fa-battery-half', label: 'Tụ điện' },
+            { value: 'fa-ring', label: 'Cuộn cảm' },
+            { value: 'fa-right-to-bracket', label: 'Diode' },
+            { value: 'fa-lightbulb', label: 'LED' },
+            { value: 'fa-microchip', label: 'MCU / IC / Chip' },
             { value: 'fa-bolt', label: 'Transistor / MOSFET' },
-            { value: 'fa-lightbulb', label: 'Diode / LED' },
+            { value: 'fa-plug', label: 'Connector / Jack' },
             { value: 'fa-toggle-on', label: 'Relay / Công tắc' },
-            { value: 'fa-plug', label: 'Jack / Connector' },
-            { value: 'fa-compass-drafting', label: 'Thạch anh / Sensor' },
-            { value: 'fa-sd-card', label: 'Bộ nhớ / Module' },
+            { value: 'fa-diamond', label: 'Thạch anh' },
+            { value: 'fa-compass-drafting', label: 'Cảm biến / Sensor' },
+            { value: 'fa-shield-halved', label: 'Cầu chì / Bảo vệ' },
+            { value: 'fa-wifi', label: 'Module / RF / WiFi' },
+            { value: 'fa-sd-card', label: 'Bộ nhớ / Thẻ nhớ' },
             { value: 'fa-volume-high', label: 'Còi / Loa' },
             { value: 'fa-fan', label: 'Quạt / Tản nhiệt' },
             { value: 'fa-display', label: 'Màn hình' },
-            { value: 'fa-screwdriver-wrench', label: 'Công cụ / Phụ kiện' },
-            { value: 'fa-wifi', label: 'RF / Không dây' }
+            { value: 'fa-screwdriver-wrench', label: 'Công cụ / Phụ kiện' }
         ];
 
         const COLOR_OPTIONS = [
