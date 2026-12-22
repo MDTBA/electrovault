@@ -199,13 +199,36 @@
                     </div>
                     <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
                         <input id="new-cat-packages" placeholder="Kiểu chân (VD: DIP-4, SMD...)" class="flex-1 px-4 py-3 rounded-full sm:rounded-xl border border-slate-700/80 bg-[#1e293b]/70 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <div class="flex items-center gap-2">
+                            <div id="new-cat-icon-preview" class="w-11 h-11 rounded-xl border border-slate-700/80 bg-[#1e293b]/80 flex items-center justify-center text-sky-400 shrink-0 shadow-inner">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                            <select id="new-cat-icon" onchange="updateIconPreview('new-cat-icon', 'new-cat-icon-preview')" class="px-3.5 py-3 rounded-xl border border-slate-700/80 bg-[#1e293b]/80 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="fa-microchip">IC / Chip</option>
+                                <option value="fa-battery-half">Tụ điện</option>
+                                <option value="fa-wave-square">Điện trở</option>
+                                <option value="fa-bolt">Transistor / MOSFET</option>
+                                <option value="fa-lightbulb">Diode / LED</option>
+                                <option value="fa-toggle-on">Relay / Công tắc</option>
+                                <option value="fa-plug">Jack / Connector</option>
+                                <option value="fa-compass-drafting">Thạch anh / Sensor</option>
+                                <option value="fa-sd-card">Bộ nhớ / Module</option>
+                                <option value="fa-volume-high">Còi / Loa</option>
+                                <option value="fa-fan">Quạt / Tản nhiệt</option>
+                                <option value="fa-display">Màn hình</option>
+                                <option value="fa-screwdriver-wrench">Công cụ / Phụ kiện</option>
+                                <option value="fa-wifi">RF / Không dây</option>
+                            </select>
+                        </div>
                         <select id="new-cat-color" class="px-4 py-3 rounded-xl border border-slate-700/80 bg-[#1e293b]/80 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="blue">Xanh dương</option>
-                            <option value="amber">Vàng cam</option>
-                            <option value="purple">Tím</option>
-                            <option value="emerald">Xanh ngọc</option>
-                            <option value="rose">Đỏ hồng</option>
-                            <option value="cyan">Xanh ngọc lam</option>
+                            <option value="sky">Xanh trời</option>
+                            <option value="amber">Hổ phách</option>
+                            <option value="violet">Tím than</option>
+                            <option value="emerald">Ngọc lục bảo</option>
+                            <option value="rose">Hồng san hô</option>
+                            <option value="teal">Mòng két</option>
+                            <option value="orange">Cam năng lượng</option>
+                            <option value="indigo">Chàm điện tử</option>
                         </select>
                         <button type="button" onclick="addCategory()" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shrink-0">Thêm</button>
                     </div>
@@ -223,10 +246,14 @@
                 <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-200"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <div class="px-6 pt-4 pb-2 border-b border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row gap-2.5">
-                <select id="history-part-filter" onchange="renderHistoryList()" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 text-xs font-semibold">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input id="history-search-input" oninput="renderHistoryList()" placeholder="Tìm theo tên, SKU, ghi chú, thời gian..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <select id="history-part-filter" onchange="renderHistoryList()" class="sm:w-52 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 text-xs font-semibold">
                     <option value="ALL">Tất cả linh kiện</option>
                 </select>
-                <select id="history-type-filter" onchange="renderHistoryList()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 text-xs font-semibold">
+                <select id="history-type-filter" onchange="renderHistoryList()" class="sm:w-36 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 text-xs font-semibold">
                     <option value="ALL">Tất cả loại</option>
                     <option value="IN">Chỉ Nhập kho</option>
                     <option value="OUT">Chỉ Xuất kho</option>
@@ -335,25 +362,67 @@
         };
 
         const DEFAULT_CATEGORIES = [
-            { id: 'cap', name: 'Tụ điện', color: 'blue', subcategories: ['Tụ hóa (Electrolytic)', 'Tụ gốm (Ceramic)', 'Tụ Tantalum', 'Tụ phim (Film)', 'Siêu tụ (Supercap)'], packages: ['Radial THT', '0402', '0603', '0805', '1206', 'SMD Can'] },
-            { id: 'res', name: 'Điện trở', color: 'amber', subcategories: ['Trở vạch 1/4W', 'Trở dán SMD', 'Trở công suất', 'Biến trở (Pot)', 'Quang trở / Nhiệt trở'], packages: ['THT 1/4W', '0603', '0805', '1206', '2512'] },
-            { id: 'ic', name: 'IC', color: 'purple', subcategories: ['Vi điều khiển (MCU)', 'Nguồn (LDO/Buck/Boost)', 'Op-Amp / So sánh', 'Logic / Đệm', 'Giao tiếp / Driver'], packages: ['DIP-8', 'SOP-8', 'SOIC-16', 'SOT-23', 'QFN-32', 'LQFP-48'] },
-            { id: 'trans', name: 'Transistor & MOSFET', color: 'emerald', subcategories: ['BJT NPN/PNP', 'MOSFET kênh N', 'MOSFET kênh P', 'IGBT'], packages: ['TO-92', 'TO-220', 'SOT-23', 'SOP-8', 'DPAK'] },
-            { id: 'diode', name: 'Diode & LED', color: 'rose', subcategories: ['Diode chỉnh lưu', 'Schottky', 'Zener', 'LED đơn', 'LED RGB'], packages: ['DO-41', 'SMA', 'SMB', '3mm', '5mm', '0805'] }
+            { id: 'cap', name: 'Tụ điện', icon: 'fa-battery-half', color: 'sky', subcategories: ['Tụ hóa (Electrolytic)', 'Tụ gốm (Ceramic)', 'Tụ Tantalum', 'Tụ phim (Film)', 'Siêu tụ (Supercap)'], packages: ['Radial THT', '0402', '0603', '0805', '1206', 'SMD Can'] },
+            { id: 'res', name: 'Điện trở', icon: 'fa-wave-square', color: 'orange', subcategories: ['Trở vạch 1/4W', 'Trở dán SMD', 'Trở công suất', 'Biến trở (Pot)', 'Quang trở / Nhiệt trở'], packages: ['THT 1/4W', '0603', '0805', '1206', '2512'] },
+            { id: 'ic', name: 'IC', icon: 'fa-microchip', color: 'violet', subcategories: ['Vi điều khiển (MCU)', 'Nguồn (LDO/Buck/Boost)', 'Op-Amp / So sánh', 'Logic / Đệm', 'Giao tiếp / Driver'], packages: ['DIP-8', 'SOP-8', 'SOIC-16', 'SOT-23', 'QFN-32', 'LQFP-48'] },
+            { id: 'trans', name: 'Transistor & MOSFET', icon: 'fa-bolt', color: 'emerald', subcategories: ['BJT NPN/PNP', 'MOSFET kênh N', 'MOSFET kênh P', 'IGBT'], packages: ['TO-92', 'TO-220', 'SOT-23', 'SOP-8', 'DPAK'] },
+            { id: 'diode', name: 'Diode & LED', icon: 'fa-lightbulb', color: 'rose', subcategories: ['Diode chỉnh lưu', 'Schottky', 'Zener', 'LED đơn', 'LED RGB'], packages: ['DO-41', 'SMA', 'SMB', '3mm', '5mm', '0805'] }
         ];
 
-        const DEFAULT_PARTS = [
-            { id: 'p1', sku: 'CAP-001', name: 'Tụ hóa 100uF 25V', category: 'Tụ điện', subcategory: 'Tụ hóa (Electrolytic)', package: 'Radial THT', spec: '100uF / 25V', location: 'Hộp A1', qty: 24, totalIn: 24, totalOut: 0, minQty: 5 },
-            { id: 'p2', sku: 'IC-001', name: 'NE555 Timer', category: 'IC', subcategory: 'Vi điều khiển (MCU)', package: 'DIP-8', spec: '4.5V - 16V', location: 'Hộp B2', qty: 3, totalIn: 10, totalOut: 7, minQty: 5 }
+        const ICON_OPTIONS = [
+            { value: 'fa-microchip', label: 'IC / Chip' },
+            { value: 'fa-battery-half', label: 'Tụ điện' },
+            { value: 'fa-wave-square', label: 'Điện trở' },
+            { value: 'fa-bolt', label: 'Transistor / MOSFET' },
+            { value: 'fa-lightbulb', label: 'Diode / LED' },
+            { value: 'fa-toggle-on', label: 'Relay / Công tắc' },
+            { value: 'fa-plug', label: 'Jack / Connector' },
+            { value: 'fa-compass-drafting', label: 'Thạch anh / Sensor' },
+            { value: 'fa-sd-card', label: 'Bộ nhớ / Module' },
+            { value: 'fa-volume-high', label: 'Còi / Loa' },
+            { value: 'fa-fan', label: 'Quạt / Tản nhiệt' },
+            { value: 'fa-display', label: 'Màn hình' },
+            { value: 'fa-screwdriver-wrench', label: 'Công cụ / Phụ kiện' },
+            { value: 'fa-wifi', label: 'RF / Không dây' }
+        ];
+
+        const COLOR_OPTIONS = [
+            { value: 'sky', label: 'Xanh trời' },
+            { value: 'orange', label: 'Cam năng lượng' },
+            { value: 'violet', label: 'Tím than' },
+            { value: 'emerald', label: 'Ngọc lục bảo' },
+            { value: 'rose', label: 'Hồng san hô' },
+            { value: 'teal', label: 'Mòng két' },
+            { value: 'amber', label: 'Hổ phách' },
+            { value: 'indigo', label: 'Chàm điện tử' }
         ];
 
         const COLOR_MAP = {
-            blue: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-            amber: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-            purple: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
-            emerald: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-            rose: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-            cyan: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30'
+            sky: 'bg-sky-500/15 text-sky-300 border-sky-500/35',
+            orange: 'bg-orange-500/15 text-orange-300 border-orange-500/35',
+            violet: 'bg-violet-500/15 text-violet-300 border-violet-500/35',
+            emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+            rose: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+            teal: 'bg-teal-500/15 text-teal-300 border-teal-500/35',
+            amber: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+            indigo: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35',
+            blue: 'bg-blue-500/15 text-blue-300 border-blue-500/35',
+            purple: 'bg-purple-500/15 text-purple-300 border-purple-500/35',
+            cyan: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35'
+        };
+
+        const ICON_TEXT_MAP = {
+            sky: 'text-sky-400',
+            orange: 'text-orange-400',
+            violet: 'text-violet-400',
+            emerald: 'text-emerald-400',
+            rose: 'text-rose-400',
+            teal: 'text-teal-400',
+            amber: 'text-amber-400',
+            indigo: 'text-indigo-400',
+            blue: 'text-blue-400',
+            purple: 'text-purple-400',
+            cyan: 'text-cyan-400'
         };
 
         let categories = [];
@@ -363,185 +432,283 @@
         let viewMode = 'table';
         let currentRole = 'admin';
         let sheetUrl = '';
+        let editingCategoryId = null;
 
-        function init() {
-            const params = new URLSearchParams(window.location.search);
-            const urlRole = params.get('role');
-            const urlSheet = params.get('sheet');
-
-            currentRole = ['viewer', 'updater', 'admin'].includes(urlRole) ? urlRole : (localStorage.getItem(STORAGE_KEYS.role) || 'admin');
-            sheetUrl = urlSheet || localStorage.getItem(STORAGE_KEYS.sheet) || '';
-            viewMode = localStorage.getItem(STORAGE_KEYS.view) || 'table';
-
-            try {
-                const savedCats = JSON.parse(localStorage.getItem(STORAGE_KEYS.cats) || 'null');
-                categories = Array.isArray(savedCats) && savedCats.length ? savedCats : structuredClone(DEFAULT_CATEGORIES);
-            } catch { categories = structuredClone(DEFAULT_CATEGORIES); }
-
-            try {
-                const savedParts = JSON.parse(localStorage.getItem(STORAGE_KEYS.parts) || 'null');
-                inventory = Array.isArray(savedParts) ? savedParts : structuredClone(DEFAULT_PARTS);
-            } catch { inventory = structuredClone(DEFAULT_PARTS); }
-
-            try {
-                historyLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.logs) || '[]');
-            } catch { historyLogs = []; }
-
-            localStorage.setItem(STORAGE_KEYS.role, currentRole);
-            if (sheetUrl) localStorage.setItem(STORAGE_KEYS.sheet, sheetUrl);
-
-            updateRoleUI();
-            updateSyncStatus();
-            updateThemeIcon();
-            renderAll();
-
-            if (sheetUrl) connectAndPullSheet(true);
-        }
-
-        function saveLocal() {
-            localStorage.setItem(STORAGE_KEYS.parts, JSON.stringify(inventory));
-            localStorage.setItem(STORAGE_KEYS.cats, JSON.stringify(categories));
-            localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(historyLogs.slice(0, 300)));
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
         function showToast(msg, type = 'info') {
             const el = document.getElementById('toast');
-            const colors = { success: 'bg-emerald-600', error: 'bg-rose-600', info: 'bg-slate-800' };
-            el.className = `fixed bottom-5 right-5 z-[100] flex items-center gap-2 px-4 py-3 rounded-xl shadow-xl text-sm font-medium text-white ${colors[type] || colors.info}`;
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+            if (!el) return;
+            const color = type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-600' : 'bg-slate-800';
+            const icon = type === 'error' ? 'fa-circle-exclamation' : type === 'success' ? 'fa-circle-check' : 'fa-circle-info';
+            el.className = `fixed bottom-5 right-5 z-[100] flex items-center gap-2 px-4 py-3 rounded-xl shadow-xl text-sm font-medium text-white ${color}`;
+            el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(msg)}</span>`;
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => { el.classList.add('hidden'); }, 2800);
+        }
+
+        function guessIconByName(name = '') {
+            const s = name.toLowerCase();
+            if (s.includes('tụ') || s.includes('cap')) return 'fa-battery-half';
+            if (s.includes('trở') || s.includes('res')) return 'fa-wave-square';
+            if (s.includes('ic') || s.includes('chip') || s.includes('mcu')) return 'fa-microchip';
+            if (s.includes('mosfet') || s.includes('trans') || s.includes('igbt')) return 'fa-bolt';
+            if (s.includes('led') || s.includes('diode')) return 'fa-lightbulb';
+            if (s.includes('relay') || s.includes('công tắc') || s.includes('switch')) return 'fa-toggle-on';
+            if (s.includes('jack') || s.includes('connector') || s.includes('cáp')) return 'fa-plug';
+            if (s.includes('thạch anh') || s.includes('sensor') || s.includes('cảm biến')) return 'fa-compass-drafting';
+            if (s.includes('wifi') || s.includes('rf') || s.includes('lora') || s.includes('ble')) return 'fa-wifi';
+            if (s.includes('module') || s.includes('sd') || s.includes('flash')) return 'fa-sd-card';
+            return 'fa-microchip';
+        }
+
+        function getCategoryMeta(name) {
+            const found = categories.find(c => c.name === name);
+            if (found) {
+                return {
+                    icon: found.icon || guessIconByName(found.name),
+                    color: found.color || 'sky'
+                };
+            }
+            return { icon: guessIconByName(name), color: 'sky' };
+        }
+
+        function getCategoryMeta(name) {
+            const found = categories.find(c => c.name === name);
+            if (found) {
+                return {
+                    icon: found.icon || guessIconByName(found.name),
+                    color: found.color || 'blue'
+                };
+            }
+            return { icon: guessIconByName(name), color: 'blue' };
+        }
+
+        function updateIconPreview(selectId, previewId) {
+            const val = document.getElementById(selectId)?.value || 'fa-microchip';
+            const preview = document.getElementById(previewId);
+            if (preview) {
+                preview.innerHTML = `<i class="fa-solid ${val}"></i>`;
+            }
+        }
+
+        function loadLocal() {
+            try {
+                const savedCats = JSON.parse(localStorage.getItem(STORAGE_KEYS.cats) || 'null');
+                categories = Array.isArray(savedCats) && savedCats.length ? savedCats : structuredClone(DEFAULT_CATEGORIES);
+            } catch {
+                categories = structuredClone(DEFAULT_CATEGORIES);
+            }
+            try {
+                const savedParts = JSON.parse(localStorage.getItem(STORAGE_KEYS.parts) || '[]');
+                inventory = Array.isArray(savedParts) ? savedParts : [];
+            } catch {
+                inventory = [];
+            }
+            try {
+                const savedLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.logs) || '[]');
+                historyLogs = Array.isArray(savedLogs) ? savedLogs : [];
+            } catch {
+                historyLogs = [];
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const urlRole = params.get('role');
+            const urlSheet = params.get('sheet');
+
+            currentRole = urlRole || localStorage.getItem(STORAGE_KEYS.role) || 'admin';
+            sheetUrl = urlSheet || localStorage.getItem(STORAGE_KEYS.sheet) || '';
+            viewMode = localStorage.getItem(STORAGE_KEYS.view) || 'table';
+
+            if (urlRole) localStorage.setItem(STORAGE_KEYS.role, currentRole);
+            if (urlSheet) localStorage.setItem(STORAGE_KEYS.sheet, sheetUrl);
+        }
+
+        function saveLocal() {
+            localStorage.setItem(STORAGE_KEYS.cats, JSON.stringify(categories));
+            localStorage.setItem(STORAGE_KEYS.parts, JSON.stringify(inventory));
+            localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(historyLogs));
+            localStorage.setItem(STORAGE_KEYS.role, currentRole);
+            localStorage.setItem(STORAGE_KEYS.sheet, sheetUrl);
+            localStorage.setItem(STORAGE_KEYS.view, viewMode);
         }
 
         function toggleTheme() {
-            document.documentElement.classList.toggle('dark');
+            const root = document.documentElement;
+            root.classList.toggle('dark');
             updateThemeIcon();
         }
+
         function updateThemeIcon() {
             const isDark = document.documentElement.classList.contains('dark');
             const icon = document.getElementById('theme-icon');
-            icon.className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon text-slate-700';
+            if (icon) {
+                icon.className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon text-slate-600';
+            }
         }
 
         function setRole(role) {
             currentRole = role;
-            localStorage.setItem(STORAGE_KEYS.role, role);
-            updateRoleUI();
-            renderAll();
-            showToast(`Đã chuyển quyền: ${role === 'admin' ? 'Toàn quyền' : role === 'updater' ? 'Cập nhật SL' : 'Chỉ xem'}`, 'info');
+            saveLocal();
+            applyRoleUI();
+            renderInventory();
+            showToast(`Đã chuyển quyền: ${role === 'admin' ? 'Toàn quyền' : role === 'updater' ? 'Cập nhật SL' : 'Chỉ xem'}`, 'success');
         }
 
-        function updateRoleUI() {
-            const labels = { viewer: 'Chỉ xem', updater: 'Cập nhật SL', admin: 'Toàn quyền' };
-            document.getElementById('role-badge').textContent = labels[currentRole] || 'Đồng bộ';
+        function applyRoleUI() {
+            const badge = document.getElementById('role-badge');
+            if (badge) {
+                badge.textContent = currentRole === 'admin' ? 'Toàn quyền' : currentRole === 'updater' ? 'Cập nhật SL' : 'Chỉ xem';
+            }
+            const canEdit = currentRole === 'admin';
+            const btnAdd = document.getElementById('btn-open-add');
+            const btnCat = document.getElementById('btn-open-category');
+            if (btnAdd) btnAdd.classList.toggle('hidden', !canEdit);
+            if (btnCat) btnCat.classList.toggle('hidden', !canEdit);
+
             ['viewer', 'updater', 'admin'].forEach(r => {
                 const btn = document.getElementById(`role-btn-${r}`);
                 if (!btn) return;
-                btn.className = r === currentRole
-                    ? 'py-2.5 rounded-xl bg-blue-600 text-white text-xs font-semibold'
-                    : 'py-2.5 rounded-xl border border-slate-600 text-xs font-semibold text-slate-300';
+                const active = currentRole === r;
+                btn.className = active
+                    ? 'py-2.5 rounded-xl border border-blue-500 bg-blue-600 text-white text-xs font-semibold'
+                    : 'py-2.5 rounded-xl border border-slate-600 text-xs font-semibold hover:bg-slate-800';
             });
-            const isAdmin = currentRole === 'admin';
-            document.getElementById('btn-open-add').classList.toggle('hidden', !isAdmin);
-            document.getElementById('btn-open-category').classList.toggle('hidden', !isAdmin);
         }
 
         function setViewMode(mode) {
             viewMode = mode;
-            localStorage.setItem(STORAGE_KEYS.view, mode);
-            document.getElementById('btn-view-table').className = mode === 'table'
-                ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 shadow-sm'
-                : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500';
-            document.getElementById('btn-view-grid').className = mode === 'grid'
-                ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 shadow-sm'
-                : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500';
-            renderInventory();
-        }
-
-        function renderAll() {
-            renderStats();
-            renderCategoryFilters();
+            saveLocal();
+            const btnTable = document.getElementById('btn-view-table');
+            const btnGrid = document.getElementById('btn-view-grid');
+            if (btnTable && btnGrid) {
+                btnTable.className = mode === 'table'
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 shadow-sm'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500';
+                btnGrid.className = mode === 'grid'
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 shadow-sm'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500';
+            }
             renderInventory();
         }
 
         function renderStats() {
-            document.getElementById('stat-total-sku').textContent = inventory.length;
-            const lowCount = inventory.filter(p => (Number(p.qty) || 0) <= (Number(p.minQty) || 0)).length;
-            document.getElementById('stat-low-stock').textContent = lowCount;
+            const totalSku = inventory.length;
+            const lowStock = inventory.filter(p => Number(p.qty ?? 0) <= Number(p.minQty ?? 5)).length;
+            document.getElementById('stat-total-sku').textContent = totalSku;
+            document.getElementById('stat-low-stock').textContent = lowStock;
         }
 
         function renderCategoryFilters() {
             const wrap = document.getElementById('category-filters');
-            const pills = ['ALL', ...categories.map(c => c.name)];
-            wrap.innerHTML = pills.map(name => {
-                const active = selectedCategory === name;
-                return `<button onclick="selectCategory('${name.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border ${active ? 'bg-blue-600 text-white border-blue-600' : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">${name === 'ALL' ? 'Tất cả' : name}</button>`;
-            }).join('');
+            const allActive = selectedCategory === 'ALL';
+            const pills = [
+                `<button onclick="selectCategory('ALL')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border shrink-0 ${allActive ? 'bg-blue-600 text-white border-blue-600' : 'border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'}">Tất cả</button>`
+            ];
+            categories.forEach(c => {
+                const active = selectedCategory === c.name;
+                const icon = c.icon || guessIconByName(c.name);
+                pills.push(`
+                    <button onclick="selectCategory('${escapeHtml(c.name)}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border shrink-0 inline-flex items-center gap-1.5 ${active ? 'bg-blue-600 text-white border-blue-600' : 'border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                        <i class="fa-solid ${icon}"></i>
+                        <span>${escapeHtml(c.name)}</span>
+                    </button>
+                `);
+            });
+            wrap.innerHTML = pills.join('');
         }
 
-        function selectCategory(name) {
-            selectedCategory = name;
+        function selectCategory(cat) {
+            selectedCategory = cat;
             renderCategoryFilters();
             renderInventory();
         }
 
         function getFilteredParts() {
-            const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
-            const lowOnly = document.getElementById('low-filter').value === 'low';
+            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const lowOnly = document.getElementById('low-filter')?.value === 'low';
             return inventory.filter(p => {
                 if (selectedCategory !== 'ALL' && p.category !== selectedCategory) return false;
-                const qty = Number(p.qty) || 0;
-                const minQty = Number(p.minQty) || 0;
-                if (lowOnly && qty > minQty) return false;
+                if (lowOnly && Number(p.qty ?? 0) > Number(p.minQty ?? 5)) return false;
                 if (!q) return true;
-                return [p.sku, p.name, p.category, p.subcategory, p.package, p.spec, p.location]
-                    .some(v => (v || '').toLowerCase().includes(q));
+                const hay = [p.sku, p.name, p.category, p.subcategory, p.package, p.spec, p.location].join(' ').toLowerCase();
+                return hay.includes(q);
             });
         }
 
         function renderInventory() {
-            const list = getFilteredParts();
             const container = document.getElementById('inventory-container');
-            const canEditQty = currentRole === 'updater' || currentRole === 'admin';
-            const isAdmin = currentRole === 'admin';
+            const list = getFilteredParts();
+            const canTx = currentRole === 'admin' || currentRole === 'updater';
+            const canEdit = currentRole === 'admin';
 
             if (!list.length) {
-                container.innerHTML = `<div class="bg-white dark:bg-darkcard rounded-2xl p-10 text-center border border-slate-200 dark:border-darkborder text-slate-400 text-sm">Không có linh kiện phù hợp.</div>`;
+                container.innerHTML = `<div class="bg-white dark:bg-darkcard rounded-2xl p-10 border border-slate-200 dark:border-darkborder text-center text-sm text-slate-400">Chưa có linh kiện nào khớp bộ lọc.</div>`;
                 return;
             }
 
             if (viewMode === 'grid') {
                 container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${list.map(p => {
-                    const qty = Number(p.qty) || 0;
-                    const totalIn = Number(p.totalIn ?? qty) || 0;
-                    const totalOut = Number(p.totalOut) || 0;
-                    const isLow = qty <= (Number(p.minQty) || 0);
+                    const meta = getCategoryMeta(p.category);
+                    const qty = Number(p.qty ?? 0);
+                    const minQty = Number(p.minQty ?? 5);
+                    const isLow = qty <= minQty;
+                    const totalIn = Number(p.totalIn ?? qty);
+                    const totalOut = Number(p.totalOut ?? 0);
                     return `
-                        <div class="bg-white dark:bg-darkcard rounded-2xl p-4 border ${isLow ? 'border-amber-500/50' : 'border-slate-200 dark:border-darkborder'} flex flex-col justify-between gap-3">
-                            <div>
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] font-mono font-bold text-blue-400">${p.sku}</span>
-                                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800">${p.category || ''}</span>
+                        <div class="bg-white dark:bg-darkcard rounded-2xl p-5 border ${isLow ? 'border-amber-500/50' : 'border-slate-200 dark:border-darkborder'} flex flex-col justify-between gap-4">
+                            <div class="space-y-2.5">
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1.5 ${COLOR_MAP[meta.color] || COLOR_MAP.blue}">
+                                        <i class="fa-solid ${meta.icon}"></i>${escapeHtml(p.category || 'Khác')}
+                                    </span>
+                                    <span class="text-[11px] font-mono text-slate-400">${escapeHtml(p.sku || '')}</span>
                                 </div>
-                                <div class="font-bold text-sm mt-1.5">${p.name}</div>
-                                <div class="text-xs text-slate-400 mt-1">${[p.subcategory, p.package, p.spec].filter(Boolean).join(' • ')}</div>
-                                <div class="text-[11px] text-slate-500 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>${p.location || 'Chưa đặt'}</div>
+                                <div class="font-bold text-base">${escapeHtml(p.name)}</div>
+                                <div class="text-xs text-slate-400 space-y-0.5">
+                                    ${p.subcategory ? `<div>Phân loại: ${escapeHtml(p.subcategory)}</div>` : ''}
+                                    ${p.package ? `<div>Chân: ${escapeHtml(p.package)}</div>` : ''}
+                                    ${p.spec ? `<div>Thông số: ${escapeHtml(p.spec)}</div>` : ''}
+                                    ${p.location ? `<div>Vị trí: ${escapeHtml(p.location)}</div>` : ''}
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 pt-2 text-center">
+                                    <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-2">
+                                        <div class="text-[10px] text-slate-400">Tổng nhập</div>
+                                        <div class="text-xs font-bold text-emerald-400">${totalIn}</div>
+                                    </div>
+                                    <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-2">
+                                        <div class="text-[10px] text-slate-400">Đã dùng</div>
+                                        <div class="text-xs font-bold text-amber-400">${totalOut}</div>
+                                    </div>
+                                    <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-2">
+                                        <div class="text-[10px] text-slate-400">Tồn kho</div>
+                                        <div class="text-xs font-extrabold ${isLow ? 'text-rose-400' : 'text-blue-400'}">${qty}</div>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="grid grid-cols-3 gap-1.5 text-center rounded-xl bg-slate-50 dark:bg-slate-800/70 p-2 text-[11px]">
-                                <div><div class="text-slate-400">Tồn</div><div class="font-bold ${isLow ? 'text-amber-400' : ''}">${qty}</div></div>
-                                <div><div class="text-slate-400">Tổng nhập</div><div class="font-bold text-emerald-400">${totalIn}</div></div>
-                                <div><div class="text-slate-400">Đã dùng</div><div class="font-bold text-rose-400">${totalOut}</div></div>
-                            </div>
-                            <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
                                 <div class="flex items-center gap-1.5">
-                                    <button ${canEditQty ? '' : 'disabled'} onclick="openTxModal('${p.id}', 'IN')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold disabled:opacity-40">Nhập</button>
-                                    <button ${canEditQty ? '' : 'disabled'} onclick="openTxModal('${p.id}', 'OUT')" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-semibold disabled:opacity-40">Xuất</button>
+                                    ${canTx ? `
+                                        <button onclick="openTxModal('${p.id}', 'IN')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Nhập</button>
+                                        <button onclick="openTxModal('${p.id}', 'OUT')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Xuất</button>
+                                    ` : ''}
+                                    <button onclick="openHistoryModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-300 text-xs font-semibold inline-flex items-center gap-1" title="Xem lịch sử linh kiện này">
+                                        <i class="fa-solid fa-clock-rotate-left"></i>
+                                        <span>Lịch sử</span>
+                                    </button>
                                 </div>
-                                ${isAdmin ? `<div class="flex gap-1">
-                                    <button onclick="openPartModal('${p.id}')" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400"><i class="fa-solid fa-pen text-xs"></i></button>
-                                    <button onclick="deletePart('${p.id}')" class="p-2 rounded-lg hover:bg-rose-500/10 text-rose-400"><i class="fa-solid fa-trash text-xs"></i></button>
-                                </div>` : ''}
+                                ${canEdit ? `
+                                    <div class="flex items-center gap-1">
+                                        <button onclick="openPartModal('${p.id}')" class="p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white" title="Sửa"><i class="fa-solid fa-pen"></i></button>
+                                        <button onclick="deletePart('${p.id}')" class="p-2 rounded-lg hover:bg-slate-800 text-rose-400" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                                    </div>
+                                ` : ''}
                             </div>
                         </div>
                     `;
@@ -551,49 +718,63 @@
 
             container.innerHTML = `
                 <div class="bg-white dark:bg-darkcard rounded-2xl border border-slate-200 dark:border-darkborder overflow-x-auto">
-                    <table class="w-full text-left text-xs sm:text-sm">
-                        <thead class="border-b border-slate-200 dark:border-darkborder text-[11px] uppercase text-slate-400 bg-slate-50 dark:bg-slate-800/40">
+                    <table class="w-full text-left text-sm">
+                        <thead class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-400">
                             <tr>
-                                <th class="px-4 py-3">Linh kiện</th>
-                                <th class="px-4 py-3">Danh mục / Chân</th>
-                                <th class="px-4 py-3">Vị trí</th>
-                                <th class="px-4 py-3 text-center">Tồn kho</th>
-                                <th class="px-4 py-3 text-center">Tổng nhập</th>
-                                <th class="px-4 py-3 text-center">Đã dùng</th>
-                                <th class="px-4 py-3 text-center">Thao tác SL</th>
-                                ${isAdmin ? '<th class="px-4 py-3 text-right">Quản lý</th>' : ''}
+                                <th class="py-3.5 px-4">SKU / Linh kiện</th>
+                                <th class="py-3.5 px-4">Chủng loại</th>
+                                <th class="py-3.5 px-4">Chân / Thông số</th>
+                                <th class="py-3.5 px-4">Vị trí</th>
+                                <th class="py-3.5 px-4 text-right">Tổng nhập</th>
+                                <th class="py-3.5 px-4 text-right">Đã dùng</th>
+                                <th class="py-3.5 px-4 text-right">Tồn kho</th>
+                                <th class="py-3.5 px-4 text-right">Thao tác</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-200 dark:divide-darkborder">
+                        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
                             ${list.map(p => {
-                                const qty = Number(p.qty) || 0;
-                                const totalIn = Number(p.totalIn ?? qty) || 0;
-                                const totalOut = Number(p.totalOut) || 0;
-                                const isLow = qty <= (Number(p.minQty) || 0);
+                                const meta = getCategoryMeta(p.category);
+                                const qty = Number(p.qty ?? 0);
+                                const minQty = Number(p.minQty ?? 5);
+                                const isLow = qty <= minQty;
+                                const totalIn = Number(p.totalIn ?? qty);
+                                const totalOut = Number(p.totalOut ?? 0);
                                 return `
-                                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                        <td class="px-4 py-3">
-                                            <div class="font-bold">${p.name}</div>
-                                            <div class="text-[11px] text-slate-400 font-mono">${p.sku}${p.spec ? ' • ' + p.spec : ''}</div>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                        <td class="py-3.5 px-4">
+                                            <div class="font-bold">${escapeHtml(p.name)}</div>
+                                            <div class="text-[11px] font-mono text-slate-400">${escapeHtml(p.sku || '')}</div>
                                         </td>
-                                        <td class="px-4 py-3">
-                                            <div class="font-semibold">${p.category || ''}</div>
-                                            <div class="text-[11px] text-slate-400">${[p.subcategory, p.package].filter(Boolean).join(' • ')}</div>
+                                        <td class="py-3.5 px-4">
+                                            <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1.5 ${COLOR_MAP[meta.color] || COLOR_MAP.blue}">
+                                                <i class="fa-solid ${meta.icon}"></i>${escapeHtml(p.category || 'Khác')}
+                                            </span>
+                                            ${p.subcategory ? `<div class="text-[11px] text-slate-400 mt-1">${escapeHtml(p.subcategory)}</div>` : ''}
                                         </td>
-                                        <td class="px-4 py-3 text-slate-400">${p.location || '-'}</td>
-                                        <td class="px-4 py-3 text-center font-extrabold ${isLow ? 'text-amber-400' : ''}">${qty}</td>
-                                        <td class="px-4 py-3 text-center font-semibold text-emerald-400">${totalIn}</td>
-                                        <td class="px-4 py-3 text-center font-semibold text-rose-400">${totalOut}</td>
-                                        <td class="px-4 py-3">
-                                            <div class="flex items-center justify-center gap-1.5">
-                                                <button ${canEditQty ? '' : 'disabled'} onclick="openTxModal('${p.id}', 'IN')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold disabled:opacity-40">Nhập</button>
-                                                <button ${canEditQty ? '' : 'disabled'} onclick="openTxModal('${p.id}', 'OUT')" class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-semibold disabled:opacity-40">Xuất</button>
+                                        <td class="py-3.5 px-4 text-xs text-slate-300">
+                                            <div>${escapeHtml(p.package || '-')}</div>
+                                            <div class="text-slate-400">${escapeHtml(p.spec || '')}</div>
+                                        </td>
+                                        <td class="py-3.5 px-4 text-xs text-slate-400">${escapeHtml(p.location || '-')}</td>
+                                        <td class="py-3.5 px-4 text-right font-semibold text-emerald-400">${totalIn}</td>
+                                        <td class="py-3.5 px-4 text-right font-semibold text-amber-400">${totalOut}</td>
+                                        <td class="py-3.5 px-4 text-right font-extrabold ${isLow ? 'text-rose-400' : 'text-blue-400'}">${qty}</td>
+                                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                            <div class="inline-flex items-center gap-1.5">
+                                                ${canTx ? `
+                                                    <button onclick="openTxModal('${p.id}', 'IN')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Nhập</button>
+                                                    <button onclick="openTxModal('${p.id}', 'OUT')" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Xuất</button>
+                                                ` : ''}
+                                                <button onclick="openHistoryModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-300 text-xs font-semibold inline-flex items-center gap-1" title="Xem lịch sử linh kiện này">
+                                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                                    <span>Lịch sử</span>
+                                                </button>
+                                                ${canEdit ? `
+                                                    <button onclick="openPartModal('${p.id}')" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white" title="Sửa"><i class="fa-solid fa-pen"></i></button>
+                                                    <button onclick="deletePart('${p.id}')" class="p-1.5 rounded-lg hover:bg-slate-800 text-rose-400" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                                                ` : ''}
                                             </div>
                                         </td>
-                                        ${isAdmin ? `<td class="px-4 py-3 text-right whitespace-nowrap">
-                                            <button onclick="openPartModal('${p.id}')" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400"><i class="fa-solid fa-pen"></i></button>
-                                            <button onclick="deletePart('${p.id}')" class="p-2 rounded-lg hover:bg-rose-500/10 text-rose-400"><i class="fa-solid fa-trash"></i></button>
-                                        </td>` : ''}
                                     </tr>
                                 `;
                             }).join('')}
@@ -603,101 +784,19 @@
             `;
         }
 
-        function addHistoryLog(item, type, amount, balanceAfter, note = '') {
-            historyLogs.unshift({
-                id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                time: new Date().toLocaleString('vi-VN'),
-                sku: item.sku,
-                name: item.name,
-                type,
-                amount,
-                balanceAfter,
-                note
-            });
-        }
-
-        function setDirectQty(id, rawVal) {
-            if (currentRole === 'viewer') return showToast('Chế độ Chỉ xem', 'error');
-            const item = inventory.find(p => p.id === id);
-            if (!item) return;
-            const prev = Number(item.qty) || 0;
-            const next = Math.max(0, parseInt(rawVal, 10) || 0);
-            const diff = next - prev;
-            if (diff === 0) return;
-            item.qty = next;
-            if (diff > 0) {
-                item.totalIn = (Number(item.totalIn) || prev) + diff;
-                addHistoryLog(item, 'IN', diff, next, 'Nhập trực tiếp');
-            } else {
-                item.totalOut = (Number(item.totalOut) || 0) + Math.abs(diff);
-                addHistoryLog(item, 'OUT', Math.abs(diff), next, 'Xuất trực tiếp');
-            }
-            saveLocal(); renderAll(); pushAllToSheet(true);
-        }
-
-        function openTxModal(id, type) {
-            if (currentRole === 'viewer') return showToast('Chế độ Chỉ xem', 'error');
-            const item = inventory.find(p => p.id === id);
-            if (!item) return;
-            const isIn = type === 'IN';
-            document.getElementById('tx-part-id').value = item.id;
-            document.getElementById('tx-type').value = type;
-            document.getElementById('tx-modal-title').textContent = isIn ? 'Nhập kho linh kiện' : 'Xuất kho linh kiện';
-            document.getElementById('tx-part-info').textContent = `${item.sku} — ${item.name}`;
-            const currentQty = Number(item.qty) || 0;
-            document.getElementById('tx-current-qty').textContent = `Tồn hiện tại: ${currentQty}`;
-            const qtyInput = document.getElementById('tx-qty');
-            qtyInput.value = isIn ? 1 : Math.min(1, Math.max(0, currentQty));
-            if (isIn) {
-                qtyInput.removeAttribute('max');
-            } else {
-                qtyInput.setAttribute('max', String(currentQty));
-            }
-            document.getElementById('tx-note').value = '';
-            const btn = document.getElementById('tx-submit-btn');
-            btn.textContent = isIn ? 'Xác nhận Nhập' : 'Xác nhận Xuất';
-            btn.className = `px-4 py-2 rounded-xl text-white text-xs font-semibold ${isIn ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'}`;
-            document.getElementById('tx-modal').classList.remove('hidden');
-        }
-        function closeTxModal() { document.getElementById('tx-modal').classList.add('hidden'); }
-
-        function submitTx(e) {
-            e.preventDefault();
-            const id = document.getElementById('tx-part-id').value;
-            const type = document.getElementById('tx-type').value;
-            const amount = Math.max(1, parseInt(document.getElementById('tx-qty').value, 10) || 1);
-            const note = document.getElementById('tx-note').value.trim();
-            const item = inventory.find(p => p.id === id);
-            if (!item) return;
-
-            const prev = Number(item.qty) || 0;
-            if (type === 'IN') {
-                const next = prev + amount;
-                item.qty = next;
-                item.totalIn = (Number(item.totalIn) || prev) + amount;
-                addHistoryLog(item, 'IN', amount, next, note || 'Nhập kho');
-                showToast(`Đã nhập +${amount} ${item.sku}`, 'success');
-            } else {
-                if (prev <= 0) {
-                    return showToast(`Không thể xuất ${item.sku}: tồn kho đang là 0`, 'error');
-                }
-                if (amount > prev) {
-                    return showToast(`Số lượng xuất (${amount}) vượt quá tồn kho (${prev})`, 'error');
-                }
-                const next = prev - amount;
-                item.qty = next;
-                item.totalOut = (Number(item.totalOut) || 0) + amount;
-                addHistoryLog(item, 'OUT', amount, next, note || 'Xuất kho');
-                showToast(`Đã xuất -${amount} ${item.sku}`, 'info');
-            }
-            saveLocal(); closeTxModal(); renderAll(); pushAllToSheet(true);
+        function renderAll() {
+            applyRoleUI();
+            renderStats();
+            renderCategoryFilters();
+            renderInventory();
+            updateSyncStatus();
         }
 
         // Part Modal
         function openPartModal(id = null) {
             if (currentRole !== 'admin') return showToast('Cần Toàn quyền', 'error');
             const select = document.getElementById('part-category');
-            select.innerHTML = categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+            select.innerHTML = categories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
 
             if (id) {
                 const p = inventory.find(x => x.id === id);
@@ -705,37 +804,49 @@
                 document.getElementById('part-modal-title').textContent = 'Sửa linh kiện';
                 document.getElementById('part-id').value = p.id;
                 document.getElementById('part-name').value = p.name || '';
-                select.value = p.category || categories[0]?.name || '';
+                select.value = p.category || (categories[0]?.name || '');
                 document.getElementById('part-subcategory').value = p.subcategory || '';
                 document.getElementById('part-package').value = p.package || '';
                 document.getElementById('part-spec').value = p.spec || '';
                 document.getElementById('part-location').value = p.location || '';
-                document.getElementById('part-qty').value = Number(p.qty) || 0;
-                document.getElementById('part-min').value = Number(p.minQty) ?? 5;
+                document.getElementById('part-qty').value = Number(p.qty ?? 0);
+                document.getElementById('part-min').value = Number(p.minQty ?? 5);
             } else {
                 document.getElementById('part-modal-title').textContent = 'Thêm linh kiện mới';
-                document.getElementById('part-form').reset();
                 document.getElementById('part-id').value = '';
-                select.value = categories[0]?.name || '';
+                document.getElementById('part-name').value = '';
+                if (categories[0]) select.value = categories[0].name;
+                document.getElementById('part-subcategory').value = '';
+                document.getElementById('part-package').value = '';
+                document.getElementById('part-spec').value = '';
+                document.getElementById('part-location').value = '';
                 document.getElementById('part-qty').value = 0;
                 document.getElementById('part-min').value = 5;
             }
             renderPartChips();
             document.getElementById('part-modal').classList.remove('hidden');
         }
-        function closePartModal() { document.getElementById('part-modal').classList.add('hidden'); }
+
+        function closePartModal() {
+            document.getElementById('part-modal').classList.add('hidden');
+        }
 
         function renderPartChips() {
-            const catName = document.getElementById('part-category').value;
+            const catName = document.getElementById('part-category')?.value;
             const cat = categories.find(c => c.name === catName);
             const subWrap = document.getElementById('subcat-chips');
             const pkgWrap = document.getElementById('package-chips');
-            subWrap.innerHTML = (cat?.subcategories || []).map(s => `<button type="button" onclick="document.getElementById('part-subcategory').value='${s.replace(/'/g, "\\'")}';" class="px-2.5 py-1 rounded-lg bg-[#252b48] hover:bg-[#31385e] text-indigo-300 border border-indigo-500/20 text-[11px] font-medium transition-colors">${s}</button>`).join('');
-            pkgWrap.innerHTML = (cat?.packages || []).map(pkg => `<button type="button" onclick="document.getElementById('part-package').value='${pkg.replace(/'/g, "\\'")}';" class="px-2.5 py-1 rounded-lg bg-[#1e293b] hover:bg-[#2c3a4f] text-slate-300 border border-slate-700/80 text-[11px] font-medium transition-colors">${pkg}</button>`).join('');
+            subWrap.innerHTML = (cat?.subcategories || []).map(s =>
+                `<button type="button" onclick="document.getElementById('part-subcategory').value='${escapeHtml(s)}'" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 text-[11px] font-medium">${escapeHtml(s)}</button>`
+            ).join('');
+            pkgWrap.innerHTML = (cat?.packages || []).map(pkg =>
+                `<button type="button" onclick="document.getElementById('part-package').value='${escapeHtml(pkg)}'" class="px-2.5 py-1 rounded-lg bg-slate-700/70 hover:bg-slate-600 text-slate-200 text-[11px] font-medium">${escapeHtml(pkg)}</button>`
+            ).join('');
         }
 
         function savePart(e) {
             e.preventDefault();
+            if (currentRole !== 'admin') return showToast('Cần Toàn quyền', 'error');
             const id = document.getElementById('part-id').value;
             const name = document.getElementById('part-name').value.trim();
             const category = document.getElementById('part-category').value;
@@ -743,146 +854,336 @@
             const pkg = document.getElementById('part-package').value.trim();
             const spec = document.getElementById('part-spec').value.trim();
             const location = document.getElementById('part-location').value.trim();
-            const qty = Math.max(0, parseInt(document.getElementById('part-qty').value, 10) || 0);
-            const minQty = Math.max(0, parseInt(document.getElementById('part-min').value, 10) || 0);
+            const qty = Math.max(0, Number(document.getElementById('part-qty').value || 0));
+            const minQty = Math.max(0, Number(document.getElementById('part-min').value || 0));
+
+            if (!name) return showToast('Nhập tên linh kiện', 'error');
 
             if (id) {
-                const item = inventory.find(x => x.id === id);
-                if (!item) return;
-                const prev = Number(item.qty) || 0;
-                item.name = name; item.category = category; item.subcategory = subcategory;
-                item.package = pkg; item.spec = spec; item.location = location;
-                item.qty = qty; item.minQty = minQty;
-                if (qty > prev) item.totalIn = (Number(item.totalIn) || prev) + (qty - prev);
+                const idx = inventory.findIndex(x => x.id === id);
+                if (idx !== -1) {
+                    const prev = inventory[idx];
+                    const diff = qty - Number(prev.qty ?? 0);
+                    inventory[idx] = {
+                        ...prev,
+                        name, category, subcategory, package: pkg, spec, location, qty, minQty,
+                        totalIn: diff > 0 ? Number(prev.totalIn ?? prev.qty ?? 0) + diff : Number(prev.totalIn ?? prev.qty ?? 0),
+                        totalOut: diff < 0 ? Number(prev.totalOut ?? 0) + Math.abs(diff) : Number(prev.totalOut ?? 0)
+                    };
+                }
                 showToast('Đã cập nhật linh kiện', 'success');
             } else {
-                const prefix = (category || 'LK').slice(0, 3).toUpperCase().replace(/[^A-Z0-9]/g, '') || 'LK';
-                const sku = `${prefix}-${String(inventory.length + 1).padStart(3, '0')}`;
-                const newItem = { id: 'p_' + Date.now(), sku, name, category, subcategory, package: pkg, spec, location, qty, totalIn: qty, totalOut: 0, minQty };
-                inventory.unshift(newItem);
-                if (qty > 0) addHistoryLog(newItem, 'IN', qty, qty, 'Tồn đầu kỳ');
-                showToast('Đã thêm linh kiện mới', 'success');
+                const sku = 'EV-' + String(inventory.length + 1).padStart(4, '0');
+                const newPart = {
+                    id: 'part_' + Date.now(),
+                    sku, name, category, subcategory, package: pkg, spec, location,
+                    qty, minQty, totalIn: qty, totalOut: 0
+                };
+                inventory.unshift(newPart);
+                if (qty > 0) {
+                    addHistoryLog(newPart, 'IN', qty, 'Tồn kho ban đầu');
+                }
+                showToast('Đã thêm linh kiện', 'success');
             }
-            saveLocal(); closePartModal(); renderAll(); pushAllToSheet(true);
+
+            closePartModal();
+            saveLocal();
+            renderAll();
+            pushAllToSheet(true);
         }
 
         function deletePart(id) {
-            if (currentRole !== 'admin') return;
-            if (!confirm('Xóa linh kiện này?')) return;
-            inventory = inventory.filter(p => p.id !== id);
-            saveLocal(); renderAll(); pushAllToSheet(true);
-            showToast('Đã xóa linh kiện', 'info');
+            if (currentRole !== 'admin') return showToast('Cần Toàn quyền', 'error');
+            inventory = inventory.filter(x => x.id !== id);
+            saveLocal();
+            renderAll();
+            pushAllToSheet(true);
+            showToast('Đã xóa linh kiện', 'success');
+        }
+
+        // Tx Modal (Nhập / Xuất)
+        function openTxModal(partId, type) {
+            const p = inventory.find(x => x.id === partId);
+            if (!p) return;
+            const qty = Number(p.qty ?? 0);
+            if (type === 'OUT' && qty <= 0) {
+                return showToast('Linh kiện đã hết tồn kho, không thể xuất', 'error');
+            }
+            document.getElementById('tx-part-id').value = p.id;
+            document.getElementById('tx-type').value = type;
+            document.getElementById('tx-modal-title').textContent = type === 'IN' ? 'Nhập kho' : 'Xuất kho';
+            document.getElementById('tx-part-info').textContent = `${p.sku ? p.sku + ' · ' : ''}${p.name}`;
+            document.getElementById('tx-current-qty').textContent = `Tồn kho hiện tại: ${qty}`;
+            const qtyInput = document.getElementById('tx-qty');
+            qtyInput.value = 1;
+            if (type === 'OUT') {
+                qtyInput.max = String(qty);
+            } else {
+                qtyInput.removeAttribute('max');
+            }
+            document.getElementById('tx-note').value = '';
+            const btn = document.getElementById('tx-submit-btn');
+            btn.textContent = type === 'IN' ? 'Xác nhận Nhập' : 'Xác nhận Xuất';
+            btn.className = type === 'IN'
+                ? 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold'
+                : 'px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold';
+            document.getElementById('tx-modal').classList.remove('hidden');
+        }
+
+        function closeTxModal() {
+            document.getElementById('tx-modal').classList.add('hidden');
+        }
+
+        function addHistoryLog(part, type, qty, note = '') {
+            historyLogs.unshift({
+                id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                partId: part.id,
+                sku: part.sku || '',
+                partName: part.name || '',
+                type,
+                qty: Number(qty),
+                note,
+                time: new Date().toLocaleString('vi-VN')
+            });
+            if (historyLogs.length > 500) historyLogs.length = 500;
+        }
+
+        function submitTx(e) {
+            e.preventDefault();
+            const partId = document.getElementById('tx-part-id').value;
+            const type = document.getElementById('tx-type').value;
+            const qty = Number(document.getElementById('tx-qty').value || 0);
+            const note = document.getElementById('tx-note').value.trim();
+            const p = inventory.find(x => x.id === partId);
+            if (!p || qty <= 0) return showToast('Số lượng không hợp lệ', 'error');
+
+            const currentQty = Number(p.qty ?? 0);
+            if (type === 'OUT' && qty > currentQty) {
+                return showToast(`Không đủ tồn kho (tồn hiện tại: ${currentQty})`, 'error');
+            }
+
+            if (type === 'IN') {
+                p.qty = currentQty + qty;
+                p.totalIn = Number(p.totalIn ?? currentQty) + qty;
+            } else {
+                p.qty = currentQty - qty;
+                p.totalOut = Number(p.totalOut ?? 0) + qty;
+            }
+
+            addHistoryLog(p, type, qty, note);
+            closeTxModal();
+            saveLocal();
+            renderAll();
+            pushAllToSheet(true);
+            showToast(type === 'IN' ? `Đã nhập +${qty}` : `Đã xuất -${qty}`, 'success');
+        }
+
+        // History Modal
+        function openHistoryModal(partId = 'ALL') {
+            const select = document.getElementById('history-part-filter');
+            const options = ['<option value="ALL">Tất cả linh kiện</option>'];
+            inventory.forEach(p => {
+                options.push(`<option value="${escapeHtml(p.id)}">${escapeHtml((p.sku ? p.sku + ' - ' : '') + p.name)}</option>`);
+            });
+            select.innerHTML = options.join('');
+            select.value = inventory.some(p => p.id === partId) ? partId : 'ALL';
+            const searchInput = document.getElementById('history-search-input');
+            if (searchInput) searchInput.value = '';
+            const typeSelect = document.getElementById('history-type-filter');
+            if (typeSelect) typeSelect.value = 'ALL';
+            renderHistoryList();
+            document.getElementById('history-modal').classList.remove('hidden');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('history-modal').classList.add('hidden');
+        }
+
+        function renderHistoryList() {
+            const q = (document.getElementById('history-search-input')?.value || '').trim().toLowerCase();
+            const partFilter = document.getElementById('history-part-filter')?.value || 'ALL';
+            const typeFilter = document.getElementById('history-type-filter')?.value || 'ALL';
+            const list = historyLogs.filter(l => {
+                if (partFilter !== 'ALL' && l.partId !== partFilter) return false;
+                if (typeFilter !== 'ALL' && l.type !== typeFilter) return false;
+                if (!q) return true;
+                const hay = [l.sku, l.partName, l.note, l.time, l.type === 'IN' ? 'nhập' : 'xuất'].join(' ').toLowerCase();
+                return hay.includes(q);
+            });
+
+            const wrap = document.getElementById('history-list');
+            if (!list.length) {
+                wrap.innerHTML = `<div class="text-center text-slate-400 py-8">Chưa có lịch sử phù hợp.</div>`;
+                return;
+            }
+            wrap.innerHTML = list.map(l => {
+                const isIn = l.type === 'IN';
+                return `
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 p-3 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="font-semibold truncate">${escapeHtml((l.sku ? l.sku + ' · ' : '') + l.partName)}</div>
+                            <div class="text-xs text-slate-400">${escapeHtml(l.time || '')}${l.note ? ` · ${escapeHtml(l.note)}` : ''}</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${isIn ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
+                            ${isIn ? '+' : '-'}${escapeHtml(l.qty)}
+                        </span>
+                    </div>
+                `;
+            }).join('');
         }
 
         // Category Modal
         function openCategoryModal() {
             if (currentRole !== 'admin') return showToast('Cần Toàn quyền', 'error');
+            editingCategoryId = null;
+            updateIconPreview('new-cat-icon', 'new-cat-icon-preview');
             renderCategoryList();
             document.getElementById('category-modal').classList.remove('hidden');
         }
-        function closeCategoryModal() { document.getElementById('category-modal').classList.add('hidden'); }
+        function closeCategoryModal() {
+            editingCategoryId = null;
+            document.getElementById('category-modal').classList.add('hidden');
+        }
 
         function addCategory() {
             const name = document.getElementById('new-cat-name').value.trim();
             if (!name) return showToast('Nhập tên chủng loại', 'error');
             const subcats = document.getElementById('new-cat-subcats').value.split(',').map(s => s.trim()).filter(Boolean);
             const packages = document.getElementById('new-cat-packages').value.split(',').map(s => s.trim()).filter(Boolean);
+            const icon = document.getElementById('new-cat-icon').value || guessIconByName(name);
             const color = document.getElementById('new-cat-color').value;
-            categories.push({ id: 'cat_' + Date.now(), name, color, subcategories: subcats, packages });
+            categories.push({ id: 'cat_' + Date.now(), name, icon, color, subcategories: subcats, packages });
             document.getElementById('new-cat-name').value = '';
             document.getElementById('new-cat-subcats').value = '';
             document.getElementById('new-cat-packages').value = '';
-            saveLocal(); renderCategoryList(); renderCategoryFilters(); pushAllToSheet(true);
+            updateIconPreview('new-cat-icon', 'new-cat-icon-preview');
+            saveLocal(); renderCategoryList(); renderCategoryFilters(); renderInventory(); pushAllToSheet(true);
             showToast('Đã thêm chủng loại', 'success');
         }
 
+        function startEditCategory(id) {
+            editingCategoryId = id;
+            renderCategoryList();
+        }
+
+        function cancelEditCategory() {
+            editingCategoryId = null;
+            renderCategoryList();
+        }
+
+        function saveCategoryEdit(id) {
+            const cat = categories.find(c => c.id === id);
+            if (!cat) return;
+
+            const oldName = cat.name;
+            const name = (document.getElementById(`edit-cat-name-${id}`)?.value || '').trim();
+            if (!name) return showToast('Tên chủng loại không được trống', 'error');
+
+            const subcats = (document.getElementById(`edit-cat-subcats-${id}`)?.value || '')
+                .split(',').map(s => s.trim()).filter(Boolean);
+            const packages = (document.getElementById(`edit-cat-packages-${id}`)?.value || '')
+                .split(',').map(s => s.trim()).filter(Boolean);
+            const icon = document.getElementById(`edit-cat-icon-${id}`)?.value || guessIconByName(name);
+            const color = document.getElementById(`edit-cat-color-${id}`)?.value || 'blue';
+
+            cat.name = name;
+            cat.icon = icon;
+            cat.color = color;
+            cat.subcategories = subcats;
+            cat.packages = packages;
+
+            if (oldName !== name) {
+                inventory.forEach(p => {
+                    if (p.category === oldName) p.category = name;
+                });
+                if (selectedCategory === oldName) selectedCategory = name;
+            }
+
+            editingCategoryId = null;
+            saveLocal();
+            renderCategoryList();
+            renderCategoryFilters();
+            renderInventory();
+            pushAllToSheet(true);
+            showToast('Đã cập nhật danh mục', 'success');
+        }
+
         function deleteCategory(id) {
+            if (editingCategoryId === id) editingCategoryId = null;
             categories = categories.filter(c => c.id !== id);
-            saveLocal(); renderCategoryList(); renderCategoryFilters(); pushAllToSheet(true);
+            saveLocal(); renderCategoryList(); renderCategoryFilters(); renderInventory(); pushAllToSheet(true);
         }
 
         function renderCategoryList() {
             const wrap = document.getElementById('category-list');
-            wrap.innerHTML = categories.map(c => `
-                <div class="rounded-2xl border border-slate-800 bg-[#162033]/55 p-4 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="px-3 py-1 rounded-lg border text-xs font-bold ${COLOR_MAP[c.color] || COLOR_MAP.blue}">${c.name}</span>
-                        <button onclick="deleteCategory('${c.id}')" class="text-xs font-semibold text-rose-400 hover:text-rose-300">Xóa</button>
-                    </div>
-                    <div class="text-xs text-slate-400"><strong class="text-slate-200">Phân loại con:</strong> ${(c.subcategories || []).join(', ') || '-'}</div>
-                    <div class="text-xs text-slate-400"><strong class="text-slate-200">Kiểu chân:</strong> ${(c.packages || []).join(', ') || '-'}</div>
-                </div>
-            `).join('');
-        }
+            wrap.innerHTML = categories.map(c => {
+                const icon = c.icon || guessIconByName(c.name);
+                const color = c.color || 'blue';
 
-        // History Modal
-        function openHistoryModal() {
-            const partSelect = document.getElementById('history-part-filter');
-            const prevPart = partSelect.value || 'ALL';
+                if (editingCategoryId === c.id) {
+                    const iconOptionsHtml = ICON_OPTIONS.map(opt =>
+                        `<option value="${opt.value}" ${opt.value === icon ? 'selected' : ''}>${opt.label}</option>`
+                    ).join('');
+                    const colorOptionsHtml = COLOR_OPTIONS.map(col =>
+                        `<option value="${col.value}" ${col.value === color ? 'selected' : ''}>${col.label}</option>`
+                    ).join('');
 
-            const partMap = new Map();
-            inventory.forEach(p => partMap.set(p.sku, `${p.sku} — ${p.name}`));
-            historyLogs.forEach(l => {
-                if (l.sku && !partMap.has(l.sku)) {
-                    partMap.set(l.sku, `${l.sku}${l.name ? ' — ' + l.name : ''}`);
+                    return `
+                        <div class="rounded-2xl border border-blue-500/50 bg-[#162033] p-4 space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input id="edit-cat-name-${c.id}" value="${escapeHtml(c.name || '')}" placeholder="Tên chủng loại" class="px-3.5 py-2.5 rounded-xl border border-slate-700 bg-[#0f172a] text-sm text-slate-100">
+                                <div class="flex items-center gap-2">
+                                    <div id="edit-cat-icon-preview-${c.id}" class="w-10 h-10 rounded-xl border border-slate-700 bg-[#0f172a] flex items-center justify-center ${ICON_TEXT_MAP[color] || 'text-blue-400'} shrink-0">
+                                        <i class="fa-solid ${icon}"></i>
+                                    </div>
+                                    <select id="edit-cat-icon-${c.id}" onchange="updateIconPreview('edit-cat-icon-${c.id}', 'edit-cat-icon-preview-${c.id}')" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-700 bg-[#0f172a] text-sm text-slate-100">
+                                        ${iconOptionsHtml}
+                                    </select>
+                                    <select id="edit-cat-color-${c.id}" class="px-3 py-2.5 rounded-xl border border-slate-700 bg-[#0f172a] text-sm text-slate-100">
+                                        ${colorOptionsHtml}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input id="edit-cat-subcats-${c.id}" value="${escapeHtml((c.subcategories || []).join(', '))}" placeholder="Phân loại con (cách nhau dấu phẩy)" class="px-3.5 py-2.5 rounded-xl border border-slate-700 bg-[#0f172a] text-xs text-slate-100">
+                                <input id="edit-cat-packages-${c.id}" value="${escapeHtml((c.packages || []).join(', '))}" placeholder="Kiểu chân (cách nhau dấu phẩy)" class="px-3.5 py-2.5 rounded-xl border border-slate-700 bg-[#0f172a] text-xs text-slate-100">
+                            </div>
+                            <div class="flex justify-end gap-2">
+                                <button type="button" onclick="cancelEditCategory()" class="px-3.5 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold text-slate-300 hover:bg-slate-800">Hủy</button>
+                                <button type="button" onclick="saveCategoryEdit('${c.id}')" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white">Lưu</button>
+                            </div>
+                        </div>
+                    `;
                 }
-            });
 
-            const options = ['<option value="ALL">Tất cả linh kiện</option>'];
-            Array.from(partMap.entries())
-                .sort((a, b) => a[0].localeCompare(b[0]))
-                .forEach(([sku, label]) => {
-                    options.push(`<option value="${sku.replace(/"/g, '&quot;')}">${label}</option>`);
-                });
-            partSelect.innerHTML = options.join('');
-            partSelect.value = partMap.has(prevPart) ? prevPart : 'ALL';
-
-            renderHistoryList();
-            document.getElementById('history-modal').classList.remove('hidden');
-        }
-
-        function renderHistoryList() {
-            const wrap = document.getElementById('history-list');
-            const partFilter = document.getElementById('history-part-filter')?.value || 'ALL';
-            const typeFilter = document.getElementById('history-type-filter')?.value || 'ALL';
-
-            const filtered = historyLogs.filter(l => {
-                if (partFilter !== 'ALL' && l.sku !== partFilter) return false;
-                if (typeFilter !== 'ALL' && l.type !== typeFilter) return false;
-                return true;
-            });
-
-            if (!filtered.length) {
-                wrap.innerHTML = '<div class="text-center text-slate-400 py-8">Không có lịch sử nhập/xuất phù hợp.</div>';
-            } else {
-                wrap.innerHTML = filtered.map(l => `
-                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                        <div>
-                            <div class="font-semibold">${l.sku} — ${l.name}</div>
-                            <div class="text-xs text-slate-400">${l.time}${l.note ? ' • ' + l.note : ''}</div>
+                return `
+                    <div class="rounded-2xl border border-slate-800 bg-[#162033]/55 p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 ${COLOR_MAP[color] || COLOR_MAP.blue}"><i class="fa-solid ${icon}"></i>${escapeHtml(c.name)}</span>
+                            <div class="flex items-center gap-3">
+                                <button onclick="startEditCategory('${c.id}')" class="text-xs font-semibold text-blue-400 hover:text-blue-300">Sửa</button>
+                                <button onclick="deleteCategory('${c.id}')" class="text-xs font-semibold text-rose-400 hover:text-rose-300">Xóa</button>
+                            </div>
                         </div>
-                        <div class="text-right">
-                            <div class="font-bold ${l.type === 'IN' ? 'text-emerald-400' : 'text-rose-400'}">${l.type === 'IN' ? '+' : '-'}${l.amount}</div>
-                            <div class="text-[11px] text-slate-400">Tồn: ${l.balanceAfter}</div>
-                        </div>
+                        <div class="text-xs text-slate-400"><strong class="text-slate-200">Phân loại con:</strong> ${escapeHtml((c.subcategories || []).join(', ') || '-')}</div>
+                        <div class="text-xs text-slate-400"><strong class="text-slate-200">Kiểu chân:</strong> ${escapeHtml((c.packages || []).join(', ') || '-')}</div>
                     </div>
-                `).join('');
-            }
+                `;
+            }).join('');
         }
 
-        function closeHistoryModal() { document.getElementById('history-modal').classList.add('hidden'); }
-
-        // Sync & Share
+        // Sync Modal
         function openSyncModal() {
-            document.getElementById('sheet-url-input').value = sheetUrl;
-            updateRoleUI();
+            document.getElementById('sheet-url-input').value = sheetUrl || '';
+            applyRoleUI();
             updateSyncStatus();
             document.getElementById('sync-modal').classList.remove('hidden');
         }
         function closeSyncModal() { document.getElementById('sync-modal').classList.add('hidden'); }
 
         function updateSyncStatus() {
-            document.getElementById('sync-status-text').textContent = sheetUrl ? 'Đã đồng bộ Sheet' : 'Chưa kết nối Sheet';
+            const el = document.getElementById('sync-status-text');
+            if (el) el.textContent = sheetUrl ? 'Đã đồng bộ Sheet' : 'Chưa kết nối Sheet';
         }
 
         function copyShareLink(role) {
@@ -1013,6 +1314,16 @@ function writeSheet(ss, name, rows) {
             a.href = URL.createObjectURL(blob);
             a.download = 'electrovault.csv';
             a.click();
+        }
+
+        function init() {
+            loadLocal();
+            updateThemeIcon();
+            setViewMode(viewMode);
+            renderAll();
+            if (sheetUrl) {
+                connectAndPullSheet(true);
+            }
         }
 
         init();
