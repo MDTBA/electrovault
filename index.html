@@ -119,87 +119,87 @@
     </main>
 
     <!-- Modal Thêm / Sửa linh kiện -->
-    <div id="part-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-darkcard rounded-2xl w-full max-w-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xl my-auto">
-            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                <h2 id="part-modal-title" class="text-lg font-bold">Thêm linh kiện mới</h2>
-                <button onclick="closePartModal()" class="text-slate-400 hover:text-slate-200"><i class="fa-solid fa-xmark text-xl"></i></button>
+    <div id="part-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#111827] text-slate-100 rounded-2xl w-full max-w-2xl border border-slate-800 overflow-hidden shadow-2xl my-auto">
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h2 id="part-modal-title" class="text-lg font-bold tracking-tight">Thêm linh kiện mới</h2>
+                <button onclick="closePartModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <form id="part-form" onsubmit="savePart(event)" class="p-6 space-y-4">
                 <input type="hidden" id="part-id">
                 <div>
-                    <label class="block text-xs font-semibold mb-1.5">Tên linh kiện *</label>
-                    <input id="part-name" required placeholder="VD: Tụ hóa 100uF 25V" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <label class="block text-xs font-semibold text-slate-200 mb-1.5">Tên linh kiện *</label>
+                    <input id="part-name" required placeholder="VD: Tụ hóa 100uF 25V" class="w-full px-4 py-3 rounded-xl border border-slate-700/80 bg-[#1e293b]/70 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label class="text-xs font-semibold">Chủng loại *</label>
-                            <button type="button" onclick="closePartModal(); openCategoryModal();" class="text-xs font-semibold text-blue-500 hover:underline">+ Tùy chỉnh</button>
+                            <label class="text-xs font-semibold text-slate-200">Chủng loại *</label>
+                            <button type="button" onclick="closePartModal(); openCategoryModal();" class="text-xs font-semibold text-blue-400 hover:text-blue-300">+ Tùy chỉnh</button>
                         </div>
-                        <select id="part-category" onchange="renderPartChips()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 text-sm"></select>
+                        <select id="part-category" onchange="renderPartChips()" class="w-full px-4 py-3 rounded-xl border border-slate-700/80 bg-[#1e293b]/70 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold mb-1.5">Phân loại con</label>
-                        <input id="part-subcategory" placeholder="VD: Tụ hóa, Tụ gốm, MCU..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 text-sm">
-                        <div id="subcat-chips" class="flex flex-wrap gap-1.5 mt-2"></div>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1.5">Phân loại con</label>
+                        <input id="part-subcategory" placeholder="VD: Tụ hóa, Tụ gốm, MCU..." class="w-full px-4 py-3 rounded-xl border border-slate-700/80 bg-[#1e293b]/70 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <div id="subcat-chips" class="flex flex-wrap gap-1.5 mt-2.5"></div>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold mb-1.5">Kiểu chân (Package / Footprint)</label>
-                    <input id="part-package" placeholder="VD: 0805, DIP-8, TO-220, THT..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 text-sm">
-                    <div id="package-chips" class="flex flex-wrap gap-1.5 mt-2"></div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1.5">Kiểu chân (Package / Footprint)</label>
+                    <input id="part-package" placeholder="VD: 0805, DIP-8, TO-220, THT..." class="w-full px-4 py-3 rounded-xl border border-slate-700/80 bg-[#1e293b]/70 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <div id="package-chips" class="flex flex-wrap gap-1.5 mt-2.5"></div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold mb-1.5">Thông số / Giá trị</label>
-                        <input id="part-spec" placeholder="VD: 100uF / 25V / ±20%" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 text-sm">
+                        <label class="block text-xs font-semibold text-slate-200 mb-1.5">Thông số / Giá trị</label>
+                        <input id="part-spec" placeholder="VD: 100uF / 25V / ±20%" class="w-full px-4 py-3 rounded-xl border border-slate-700/80 bg-[#1e293b]/70 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold mb-1.5">Vị trí / Hộp đựng</label>
-                        <input id="part-location" placeholder="VD: Hộp A1 - Ngăn 3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 text-sm">
+                        <label class="block text-xs font-semibold text-slate-200 mb-1.5">Vị trí / Hộp đựng</label>
+                        <input id="part-location" placeholder="VD: Hộp A1 - Ngăn 3" class="w-full px-4 py-3 rounded-xl border border-slate-700/80 bg-[#1e293b]/70 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold mb-1.5">Số lượng tồn *</label>
-                        <input id="part-qty" type="number" min="0" required value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 text-sm">
+                        <label class="block text-xs font-semibold text-slate-200 mb-1.5">Số lượng tồn *</label>
+                        <input id="part-qty" type="number" min="0" required value="0" class="w-full px-4 py-3 rounded-xl border border-slate-700/80 bg-[#1e293b]/70 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold mb-1.5">Cảnh báo khi dưới</label>
-                        <input id="part-min" type="number" min="0" value="5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/80 text-sm">
+                        <label class="block text-xs font-semibold text-slate-200 mb-1.5">Cảnh báo khi dưới</label>
+                        <input id="part-min" type="number" min="0" value="5" class="w-full px-4 py-3 rounded-xl border border-slate-700/80 bg-[#1e293b]/70 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                 </div>
 
-                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-700">
-                    <button type="button" onclick="closePartModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-semibold">Hủy</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Lưu linh kiện</button>
+                <div class="flex justify-end gap-2.5 pt-4 border-t border-slate-800">
+                    <button type="button" onclick="closePartModal()" class="px-5 py-2.5 rounded-xl border border-slate-700 bg-[#1e293b]/60 hover:bg-slate-700/70 text-sm font-semibold text-slate-200">Hủy</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/25">Lưu linh kiện</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Modal Quản lý danh mục -->
-    <div id="category-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-darkcard rounded-2xl w-full max-w-3xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xl my-auto">
-            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+    <div id="category-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#111827] text-slate-100 rounded-2xl w-full max-w-3xl border border-slate-800 overflow-hidden shadow-2xl my-auto">
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
                 <h2 class="text-lg font-bold">Quản lý danh mục</h2>
-                <button onclick="closeCategoryModal()" class="text-slate-400 hover:text-slate-200"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <button onclick="closeCategoryModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
-                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-4 space-y-3">
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Thêm chủng loại mới</div>
+                <div class="rounded-2xl border border-slate-800 bg-[#162033]/70 p-4 space-y-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">THÊM CHỦNG LOẠI MỚI</div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input id="new-cat-name" placeholder="Tên (VD: Relay, Thạch anh...)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm">
-                        <input id="new-cat-subcats" placeholder="Phân loại con (cách nhau dấu phẩy)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm">
+                        <input id="new-cat-name" placeholder="Tên (VD: Relay, Thạch anh...)" class="px-4 py-3 rounded-full sm:rounded-xl border border-slate-700/80 bg-[#1e293b]/70 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <input id="new-cat-subcats" placeholder="Phân loại con (cách nhau dấu phẩy)" class="px-4 py-3 rounded-full sm:rounded-xl border border-slate-700/80 bg-[#1e293b]/70 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <input id="new-cat-packages" placeholder="Kiểu chân (VD: DIP-4, SMD...)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm">
-                        <select id="new-cat-color" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm">
+                    <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                        <input id="new-cat-packages" placeholder="Kiểu chân (VD: DIP-4, SMD...)" class="flex-1 px-4 py-3 rounded-full sm:rounded-xl border border-slate-700/80 bg-[#1e293b]/70 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <select id="new-cat-color" class="px-4 py-3 rounded-xl border border-slate-700/80 bg-[#1e293b]/80 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="blue">Xanh dương</option>
                             <option value="amber">Vàng cam</option>
                             <option value="purple">Tím</option>
@@ -207,7 +207,7 @@
                             <option value="rose">Đỏ hồng</option>
                             <option value="cyan">Xanh ngọc lam</option>
                         </select>
-                        <button type="button" onclick="addCategory()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shrink-0">Thêm</button>
+                        <button type="button" onclick="addCategory()" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shrink-0">Thêm</button>
                     </div>
                 </div>
                 <div id="category-list" class="space-y-3"></div>
@@ -730,8 +730,8 @@
             const cat = categories.find(c => c.name === catName);
             const subWrap = document.getElementById('subcat-chips');
             const pkgWrap = document.getElementById('package-chips');
-            subWrap.innerHTML = (cat?.subcategories || []).map(s => `<button type="button" onclick="document.getElementById('part-subcategory').value='${s.replace(/'/g, "\\'")}';" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 text-[11px] font-medium hover:bg-indigo-500/25">${s}</button>`).join('');
-            pkgWrap.innerHTML = (cat?.packages || []).map(pkg => `<button type="button" onclick="document.getElementById('part-package').value='${pkg.replace(/'/g, "\\'")}';" class="px-2.5 py-1 rounded-lg bg-slate-500/20 text-slate-300 text-[11px] font-medium hover:bg-slate-500/30">${pkg}</button>`).join('');
+            subWrap.innerHTML = (cat?.subcategories || []).map(s => `<button type="button" onclick="document.getElementById('part-subcategory').value='${s.replace(/'/g, "\\'")}';" class="px-2.5 py-1 rounded-lg bg-[#252b48] hover:bg-[#31385e] text-indigo-300 border border-indigo-500/20 text-[11px] font-medium transition-colors">${s}</button>`).join('');
+            pkgWrap.innerHTML = (cat?.packages || []).map(pkg => `<button type="button" onclick="document.getElementById('part-package').value='${pkg.replace(/'/g, "\\'")}';" class="px-2.5 py-1 rounded-lg bg-[#1e293b] hover:bg-[#2c3a4f] text-slate-300 border border-slate-700/80 text-[11px] font-medium transition-colors">${pkg}</button>`).join('');
         }
 
         function savePart(e) {
@@ -804,13 +804,13 @@
         function renderCategoryList() {
             const wrap = document.getElementById('category-list');
             wrap.innerHTML = categories.map(c => `
-                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-2">
+                <div class="rounded-2xl border border-slate-800 bg-[#162033]/55 p-4 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="px-3 py-1 rounded-lg border text-xs font-bold ${COLOR_MAP[c.color] || COLOR_MAP.blue}">${c.name}</span>
-                        <button onclick="deleteCategory('${c.id}')" class="text-xs font-semibold text-rose-400 hover:underline">Xóa</button>
+                        <button onclick="deleteCategory('${c.id}')" class="text-xs font-semibold text-rose-400 hover:text-rose-300">Xóa</button>
                     </div>
-                    <div class="text-xs text-slate-400"><strong class="text-slate-300">Phân loại con:</strong> ${(c.subcategories || []).join(', ') || '-'}</div>
-                    <div class="text-xs text-slate-400"><strong class="text-slate-300">Kiểu chân:</strong> ${(c.packages || []).join(', ') || '-'}</div>
+                    <div class="text-xs text-slate-400"><strong class="text-slate-200">Phân loại con:</strong> ${(c.subcategories || []).join(', ') || '-'}</div>
+                    <div class="text-xs text-slate-400"><strong class="text-slate-200">Kiểu chân:</strong> ${(c.packages || []).join(', ') || '-'}</div>
                 </div>
             `).join('');
         }
