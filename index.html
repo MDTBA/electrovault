@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElectroVault - Quản lý Linh kiện Điện tử</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        .toast-enter { animation: slideIn 0.25s ease-out forwards; }
+        @keyframes slideIn {
+            from { transform: translateY(16px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-800/90 backdrop-blur border-b border-slate-200 dark:border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-microchip text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold leading-tight tracking-tight">ElectroVault</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Quản lý kho linh kiện điện tử</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- Sync & Share Status Button -->
+                <button id="btn-sync-modal" onclick="openSyncModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    <span id="sync-label" class="hidden sm:inline">Đang kết nối...</span>
+                    <span id="role-badge" class="px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 text-[10px] font-semibold">Editor</span>
+                </button>
+
+                <!-- Manage Categories -->
+                <button id="btn-manage-cats" onclick="openCategoryModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span class="hidden sm:inline">Danh mục</span>
+                </button>
+
+                <!-- Add Part -->
+                <button id="btn-add-part" onclick="openPartModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Thêm linh kiện</span>
+                </button>
+
+                <!-- Export/Import Menu -->
+                <div class="relative">
+                    <button onclick="toggleMenu('data-menu')" class="p-2 rounded-xl border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Sao lưu / Xuất dữ liệu">
+                        <i class="fa-solid fa-ellipsis-vertical w-4 text-center"></i>
+                    </button>
+                    <div id="data-menu" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl py-1.5 z-40 text-xs">
+                        <button onclick="exportJSON(); toggleMenu('data-menu')" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-download text-blue-500 w-4"></i> Xuất file JSON
+                        </button>
+                        <button onclick="exportCSV(); toggleMenu('data-menu')" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-file-csv text-emerald-500 w-4"></i> Xuất file CSV
+                        </button>
+                        <label class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-upload text-amber-500 w-4"></i> Nhập file JSON
+                            <input type="file" accept=".json" class="hidden" onchange="importJSON(event); toggleMenu('data-menu')">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Đổi giao diện Sáng/Tối">
+                    <i id="theme-icon" class="fa-solid fa-moon w-4 text-center"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Dashboard Stats -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm">
+                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Tổng mã linh kiện</p>
+                <p id="stat-total-items" class="text-2xl font-bold mt-1">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm">
+                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Tổng số lượng</p>
+                <p id="stat-total-qty" class="text-2xl font-bold mt-1 text-blue-600 dark:text-blue-400">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm">
+                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Sắp hết hàng</p>
+                <p id="stat-low-stock" class="text-2xl font-bold mt-1 text-amber-500">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm">
+                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Giá trị ước tính</p>
+                <p id="stat-total-value" class="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">0 đ</p>
+            </div>
+        </section>
+
+        <!-- Category Breakdown Bar -->
+        <section id="category-chips" class="flex flex-wrap gap-2"></section>
+
+        <!-- Filter & Toolbar -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+                <!-- Search -->
+                <div class="lg:col-span-4 relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input id="search-input" type="text" oninput="renderAll()" placeholder="Tìm tên, thông số, vị trí hộp..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <!-- Category Filter -->
+                <div class="lg:col-span-2">
+                    <select id="filter-category" onchange="onCategoryFilterChange()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Tất cả chủng loại</option>
+                    </select>
+                </div>
+                <!-- Subcategory Filter -->
+                <div class="lg:col-span-2">
+                    <select id="filter-subcategory" onchange="renderAll()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Mọi phân loại con</option>
+                    </select>
+                </div>
+                <!-- Package Filter -->
+                <div class="lg:col-span-2">
+                    <select id="filter-package" onchange="renderAll()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Mọi kiểu chân</option>
+                    </select>
+                </div>
+                <!-- View Switch -->
+                <div class="lg:col-span-2 flex items-center justify-end gap-2">
+                    <button id="btn-view-table" onclick="setViewMode('table')" class="flex-1 py-2 rounded-xl text-xs font-medium bg-blue-600 text-white transition" title="Xem dạng bảng">
+                        <i class="fa-solid fa-table-list mr-1"></i> Bảng
+                    </button>
+                    <button id="btn-view-grid" onclick="setViewMode('grid')" class="flex-1 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Xem dạng thẻ">
+                        <i class="fa-solid fa-grip mr-1"></i> Thẻ
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Inventory List -->
+        <section id="inventory-container"></section>
+    </main>
+
+    <!-- Modal: Add / Edit Part -->
+    <div id="part-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700">
+                <h2 id="part-modal-title" class="text-base font-bold">Thêm linh kiện mới</h2>
+                <button onclick="closePartModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="part-form" onsubmit="savePartForm(event)" class="p-5 space-y-4 text-sm">
+                <input type="hidden" id="part-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold mb-1">Tên linh kiện *</label>
+                        <input id="part-name" type="text" required placeholder="VD: Tụ hóa 100uF 25V" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-semibold">Chủng loại *</label>
+                            <button type="button" onclick="openCategoryModal()" class="text-[11px] text-blue-600 dark:text-blue-400 hover:underline">+ Tùy chỉnh</button>
+                        </div>
+                        <select id="part-category" required onchange="onFormCategoryChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Phân loại con</label>
+                        <input id="part-subcategory" type="text" placeholder="VD: Tụ hóa, Tụ gốm, MCU..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <div id="subcategory-suggestions" class="flex flex-wrap gap-1.5 mt-2"></div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold mb-1">Kiểu chân (Package / Footprint)</label>
+                        <input id="part-package" type="text" placeholder="VD: 0805, DIP-8, TO-220, THT..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <div id="package-suggestions" class="flex flex-wrap gap-1.5 mt-2"></div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Thông số / Giá trị</label>
+                        <input id="part-value" type="text" placeholder="VD: 100uF / 25V / ±20%" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Vị trí / Hộp đựng</label>
+                        <input id="part-location" type="text" placeholder="VD: Hộp A1 - Ngăn 3" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Số lượng tồn *</label>
+                        <input id="part-qty" type="number" min="0" required value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Cảnh báo khi dưới</label>
+                        <input id="part-min-qty" type="number" min="0" value="5" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold mb-1">Đơn giá ước tính (VNĐ)</label>
+                        <input id="part-price" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-700">
+                    <button type="button" onclick="closePartModal()" class="px-4 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700">Hủy</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white">Lưu linh kiện</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Manage Categories, Subcategories & Packages -->
+    <div id="category-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700">
+                <h2 class="text-base font-bold">Quản lý chủng loại, phân loại con & kiểu chân</h2>
+                <button onclick="closeCategoryModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-5 text-sm">
+                <!-- Add New Category -->
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600 space-y-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Thêm chủng loại mới</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="new-cat-name" type="text" placeholder="Tên (VD: Relay, Thạch anh...)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <input id="new-cat-subs" type="text" placeholder="Phân loại con (cách nhau dấu phẩy)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <input id="new-cat-pkgs" type="text" placeholder="Kiểu chân (VD: DIP-4, SMD...)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <div class="flex gap-2">
+                            <select id="new-cat-color" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs">
+                                <option value="blue">Xanh dương</option>
+                                <option value="emerald">Xanh lá</option>
+                                <option value="amber">Vàng cam</option>
+                                <option value="purple">Tím</option>
+                                <option value="rose">Hồng đỏ</option>
+                                <option value="cyan">Xanh ngọc</option>
+                            </select>
+                            <button onclick="addCategory()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Thêm</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category List -->
+                <div id="category-list" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Sync, Permissions & Shareable Link -->
+    <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700">
+                <h2 class="text-base font-bold">Đồng bộ & Chia sẻ link</h2>
+                <button onclick="closeSyncModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-sm">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-500 dark:text-slate-400">Trạng thái:</span>
+                        <span id="modal-sync-status" class="font-semibold">Đang kiểm tra...</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-500 dark:text-slate-400">Mã thiết bị:</span>
+                        <span id="modal-user-id" class="font-mono text-[10px] break-all text-right">-</span>
+                    </div>
+                </div>
+
+                <!-- Role Selector -->
+                <div>
+                    <label class="block text-xs font-bold mb-2">Quyền hiện tại trên thiết bị này</label>
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <button onclick="setRole('viewer')" id="role-btn-viewer" class="py-2 rounded-xl border border-slate-200 dark:border-slate-600 font-medium transition">Chỉ xem</button>
+                        <button onclick="setRole('editor')" id="role-btn-editor" class="py-2 rounded-xl border border-slate-200 dark:border-slate-600 font-medium transition">Cập nhật SL</button>
+                        <button onclick="setRole('admin')" id="role-btn-admin" class="py-2 rounded-xl border border-slate-200 dark:border-slate-600 font-medium transition">Toàn quyền</button>
+                    </div>
+                </div>
+
+                <!-- Shareable Links -->
+                <div class="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 space-y-2.5">
+                    <p class="text-xs font-bold text-blue-800 dark:text-blue-300">Chia sẻ qua đường link (ai có link đều cập nhật được)</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button onclick="copyShareLink('editor')" class="py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-link"></i> Copy link Cập nhật SL
+                        </button>
+                        <button onclick="copyShareLink('admin')" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-share-nodes"></i> Copy link Toàn quyền
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Google Sheets Sync Section -->
+                <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-table"></i> Đồng bộ Google Sheets
+                        </p>
+                        <button type="button" onclick="copyAppsScriptCode()" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 underline hover:opacity-80">
+                            Copy mã Apps Script
+                        </button>
+                    </div>
+                    <input id="gsheet-url-input" type="url" placeholder="Dán link Web App Google Apps Script vào đây..." class="w-full px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-700 bg-white dark:bg-slate-800 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="saveGSheetUrl()" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                            Kết nối & Tải về
+                        </button>
+                        <button type="button" onclick="pushAllToGSheet()" class="py-2 px-3 rounded-xl border border-emerald-600 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-xs font-semibold">
+                            Đẩy toàn bộ lên Sheet
+                        </button>
+                    </div>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Hướng dẫn: Mở Google Sheet → <strong>Tiện ích mở rộng</strong> → <strong>Apps Script</strong> → dán mã vừa copy → <strong>Triển khai</strong> (Ứng dụng web, quyền truy cập: <em>Bất kỳ ai</em>) → dán URL vào ô trên.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Script -->
+    <script>
+        const STORAGE_KEY = 'electrovault_inventory_v2';
+        const CATEGORIES_KEY = 'electrovault_categories_v2';
+        const THEME_KEY = 'electrovault_theme';
+        const GSHEET_URL_KEY = 'electrovault_gsheet_url';
+        const DEFAULT_CATEGORIES = [
+            {
+                name: 'Tụ điện',
+                color: 'blue',
+                icon: 'fa-battery-half',
+                subcategories: ['Tụ hóa (Electrolytic)', 'Tụ gốm (Ceramic)', 'Tụ Tantalum', 'Tụ phim (Film)', 'Siêu tụ (Supercap)'],
+                packages: ['Radial THT', '0402', '0603', '0805', '1206', 'SMD Can']
+            },
+            {
+                name: 'Điện trở',
+                color: 'amber',
+                icon: 'fa-wave-square',
+                subcategories: ['Trở vạch 1/4W', 'Trở dán SMD', 'Trở công suất', 'Biến trở (Pot)', 'Quang trở / Nhiệt trở'],
+                packages: ['THT 1/4W', '0603', '0805', '1206', '2512']
+            },
+            {
+                name: 'IC',
+                color: 'purple',
+                icon: 'fa-microchip',
+                subcategories: ['Vi điều khiển (MCU)', 'Nguồn (LDO/Buck/Boost)', 'Op-Amp / So sánh', 'Logic / Đệm', 'Giao tiếp / Driver'],
+                packages: ['DIP-8', 'SOP-8', 'SOIC-16', 'SOT-23', 'QFN-32', 'LQFP-48']
+            },
+            {
+                name: 'Transistor & MOSFET',
+                color: 'emerald',
+                icon: 'fa-bolt',
+                subcategories: ['BJT NPN/PNP', 'MOSFET kênh N', 'MOSFET kênh P', 'IGBT'],
+                packages: ['TO-92', 'TO-220', 'SOT-23', 'SOP-8', 'DPAK']
+            },
+            {
+                name: 'Diode & LED',
+                color: 'rose',
+                icon: 'fa-lightbulb',
+                subcategories: ['Diode chỉnh lưu', 'Schottky', 'Zener', 'LED đơn', 'LED RGB'],
+                packages: ['DO-41', 'SMA/SMB', 'SOD-123', 'LED 5mm', '0805']
+            }
+        ];
+
+        const SAMPLE_DATA = [
+            { id: 'p1', name: 'Tụ hóa 100uF 25V', category: 'Tụ điện', subcategory: 'Tụ hóa (Electrolytic)', package: 'Radial THT', value: '100uF 25V', location: 'Hộp A1', qty: 45, minQty: 10, price: 800 },
+            { id: 'p2', name: 'Tụ gốm 104 (100nF)', category: 'Tụ điện', subcategory: 'Tụ gốm (Ceramic)', package: '0805', value: '100nF 50V', location: 'Sách SMD 0805', qty: 200, minQty: 30, price: 150 },
+            { id: 'p3', name: 'Điện trở 10kΩ 1%', category: 'Điện trở', subcategory: 'Trở dán SMD', package: '0805', value: '10kΩ 1/8W', location: 'Sách SMD 0805', qty: 150, minQty: 20, price: 100 },
+            { id: 'p4', name: 'IC LM2596-5.0', category: 'IC', subcategory: 'Nguồn (LDO/Buck/Boost)', package: 'TO-220', value: 'Buck 3A 5V', location: 'Hộp IC-1', qty: 4, minQty: 5, price: 12000 },
+            { id: 'p5', name: 'STM32F103C8T6', category: 'IC', subcategory: 'Vi điều khiển (MCU)', package: 'LQFP-48', value: 'ARM Cortex-M3 72MHz', location: 'Hộp MCU', qty: 8, minQty: 3, price: 42000 }
+        ];
+
+        let categories = [];
+        let inventory = [];
+        let viewMode = 'table';
+        let currentRole = 'admin';
+        let activeCategoryChip = '';
+
+        // Load URL role parameter if shared via link
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlRole = urlParams.get('role');
+        if (urlRole === 'viewer' || urlRole === 'editor' || urlRole === 'admin') {
+            currentRole = urlRole;
+        }
+
+        function loadLocalData() {
+            try {
+                const savedCats = localStorage.getItem(CATEGORIES_KEY);
+                categories = savedCats ? JSON.parse(savedCats) : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+                if (!Array.isArray(categories) || categories.length === 0) {
+                    categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+                }
+            } catch (e) {
+                categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            }
+
+            try {
+                const savedInv = localStorage.getItem(STORAGE_KEY);
+                inventory = savedInv ? JSON.parse(savedInv) : JSON.parse(JSON.stringify(SAMPLE_DATA));
+                if (!Array.isArray(inventory)) inventory = JSON.parse(JSON.stringify(SAMPLE_DATA));
+            } catch (e) {
+                inventory = JSON.parse(JSON.stringify(SAMPLE_DATA));
+            }
+        }
+
+        function saveInventoryLocal() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory)); } catch (e) {}
+        }
+
+        function saveCategoriesLocal() {
+            try { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories)); } catch (e) {}
+        }
+
+        function saveCategories() {
+            saveCategoriesLocal();
+            if (window.CloudSync) window.CloudSync.saveMeta();
+            if (window.GSheetSync && window.GSheetSync.url) window.GSheetSync.pushAll();
+        }
+
+        function getCategoryMeta(catName) {
+            return categories.find(c => c.name === catName) || { name: catName, color: 'blue', icon: 'fa-box', subcategories: [], packages: [] };
+        }
+
+        function colorClasses(color) {
+            const map = {
+                blue: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+                emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+                amber: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+                purple: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
+                rose: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+                cyan: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300'
+            };
+            return map[color] || map.blue;
+        }
+
+        // Toast Helper
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : (type === 'info' ? 'bg-slate-800 dark:bg-slate-700' : 'bg-emerald-600');
+            el.className = `toast-enter pointer-events-auto ${bg} text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2`;
+            el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${msg}</span>`;
+            container.appendChild(el);
+            setTimeout(() => { el.remove(); }, 2800);
+        }
+
+        // Theme
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDark = saved ? saved === 'dark' : prefersDark;
+            document.documentElement.classList.toggle('dark', isDark);
+            const icon = document.getElementById('theme-icon');
+            if (icon) icon.className = isDark ? 'fa-solid fa-sun w-4 text-center text-amber-400' : 'fa-solid fa-moon w-4 text-center';
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            const icon = document.getElementById('theme-icon');
+            if (icon) icon.className = isDark ? 'fa-solid fa-sun w-4 text-center text-amber-400' : 'fa-solid fa-moon w-4 text-center';
+        }
+
+        function toggleMenu(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        // Populate Selects
+        function populateCategorySelects() {
+            const filterSel = document.getElementById('filter-category');
+            const formSel = document.getElementById('part-category');
+            if (filterSel) {
+                const cur = filterSel.value;
+                filterSel.innerHTML = `<option value="">Tất cả chủng loại</option>` + categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+                filterSel.value = cur;
+            }
+            if (formSel) {
+                const cur = formSel.value;
+                formSel.innerHTML = categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+                if (cur && categories.some(c => c.name === cur)) formSel.value = cur;
+            }
+        }
+
+        function populateSubcategoryFilter() {
+            const cat = document.getElementById('filter-category').value;
+            const sel = document.getElementById('filter-subcategory');
+            const cur = sel.value;
+            const subs = new Set();
+            inventory.forEach(p => {
+                if (!cat || p.category === cat) {
+                    if (p.subcategory) subs.add(p.subcategory);
+                }
+            });
+            sel.innerHTML = `<option value="">Mọi phân loại con</option>` + Array.from(subs).sort().map(s => `<option value="${s}">${s}</option>`).join('');
+            sel.value = subs.has(cur) ? cur : '';
+        }
+
+        function populatePackageFilter() {
+            const cat = document.getElementById('filter-category').value;
+            const sel = document.getElementById('filter-package');
+            const cur = sel.value;
+            const pkgs = new Set();
+            inventory.forEach(p => {
+                if (!cat || p.category === cat) {
+                    if (p.package) pkgs.add(p.package);
+                }
+            });
+            sel.innerHTML = `<option value="">Mọi kiểu chân</option>` + Array.from(pkgs).sort().map(s => `<option value="${s}">${s}</option>`).join('');
+            sel.value = pkgs.has(cur) ? cur : '';
+        }
+
+        function onCategoryFilterChange() {
+            activeCategoryChip = document.getElementById('filter-category').value;
+            populateSubcategoryFilter();
+            populatePackageFilter();
+            renderAll();
+        }
+
+        function selectCategoryChip(catName) {
+            activeCategoryChip = (activeCategoryChip === catName) ? '' : catName;
+            document.getElementById('filter-category').value = activeCategoryChip;
+            populateSubcategoryFilter();
+            populatePackageFilter();
+            renderAll();
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            const btnT = document.getElementById('btn-view-table');
+            const btnG = document.getElementById('btn-view-grid');
+            if (mode === 'table') {
+                btnT.className = 'flex-1 py-2 rounded-xl text-xs font-medium bg-blue-600 text-white transition';
+                btnG.className = 'flex-1 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 transition';
+            } else {
+                btnG.className = 'flex-1 py-2 rounded-xl text-xs font-medium bg-blue-600 text-white transition';
+                btnT.className = 'flex-1 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 transition';
+            }
+            renderAll();
+        }
+
+        // Role & Permissions UI
+        function updateRoleUI() {
+            const badge = document.getElementById('role-badge');
+            const labels = { viewer: 'Chỉ xem', editor: 'Cập nhật SL', admin: 'Admin' };
+            if (badge) badge.textContent = labels[currentRole] || 'Editor';
+
+            const btnAdd = document.getElementById('btn-add-part');
+            const btnCats = document.getElementById('btn-manage-cats');
+            if (btnAdd) btnAdd.classList.toggle('hidden', currentRole !== 'admin');
+            if (btnCats) btnCats.classList.toggle('hidden', currentRole !== 'admin');
+
+            ['viewer', 'editor', 'admin'].forEach(r => {
+                const btn = document.getElementById(`role-btn-${r}`);
+                if (!btn) return;
+                if (r === currentRole) {
+                    btn.className = 'py-2 rounded-xl border border-blue-600 bg-blue-600 text-white font-semibold transition';
+                } else {
+                    btn.className = 'py-2 rounded-xl border border-slate-200 dark:border-slate-600 font-medium hover:bg-slate-100 dark:hover:bg-slate-700 transition';
+                }
+            });
+        }
+
+        function setRole(role) {
+            currentRole = role;
+            updateRoleUI();
+            renderAll();
+            showToast(`Đã chuyển sang chế độ: ${role === 'admin' ? 'Toàn quyền' : role === 'editor' ? 'Cập nhật SL' : 'Chỉ xem'}`, 'info');
+        }
+
+        function updateSyncUI(connected, userId, statusText) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-label');
+            const modalStatus = document.getElementById('modal-sync-status');
+            const modalUid = document.getElementById('modal-user-id');
+
+            if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${connected ? 'bg-emerald-500' : 'bg-amber-400'}`;
+            if (label) label.textContent = statusText || (connected ? 'Đã đồng bộ' : 'Ngoại tuyến');
+            if (modalStatus) modalStatus.textContent = statusText || (connected ? 'Đã kết nối đám mây' : 'Chế độ cục bộ (lưu trên máy)');
+            if (modalUid) modalUid.textContent = userId || 'Chưa đăng nhập';
+        }
+
+        // Render Everything
+        function renderAll() {
+            const search = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const fCat = document.getElementById('filter-category')?.value || '';
+            const fSub = document.getElementById('filter-subcategory')?.value || '';
+            const fPkg = document.getElementById('filter-package')?.value || '';
+
+            const filtered = inventory.filter(p => {
+                if (fCat && p.category !== fCat) return false;
+                if (fSub && p.subcategory !== fSub) return false;
+                if (fPkg && p.package !== fPkg) return false;
+                if (search) {
+                    const hay = `${p.name} ${p.category} ${p.subcategory || ''} ${p.package || ''} ${p.value || ''} ${p.location || ''}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                return true;
+            });
+
+            // Stats
+            const totalQty = inventory.reduce((s, p) => s + (Number(p.qty) || 0), 0);
+            const lowCount = inventory.filter(p => Number(p.qty) <= Number(p.minQty || 0)).length;
+            const totalVal = inventory.reduce((s, p) => s + (Number(p.qty) || 0) * (Number(p.price) || 0), 0);
+
+            document.getElementById('stat-total-items').textContent = inventory.length;
+            document.getElementById('stat-total-qty').textContent = totalQty.toLocaleString('vi-VN');
+            document.getElementById('stat-low-stock').textContent = lowCount;
+            document.getElementById('stat-total-value').textContent = totalVal.toLocaleString('vi-VN') + ' đ';
+
+            // Category Chips
+            const chipBox = document.getElementById('category-chips');
+            if (chipBox) {
+                const counts = {};
+                inventory.forEach(p => { counts[p.category] = (counts[p.category] || 0) + 1; });
+                chipBox.innerHTML = `<button onclick="selectCategoryChip('')" class="px-3 py-1.5 rounded-full text-xs font-medium border transition ${!activeCategoryChip ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'}">Tất cả (${inventory.length})</button>` +
+                    categories.map(c => {
+                        const active = activeCategoryChip === c.name;
+                        return `<button onclick="selectCategoryChip('${c.name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-medium border flex items-center gap-1.5 transition ${active ? 'bg-blue-600 text-white border-transparent' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'}">
+                            <i class="fa-solid ${c.icon || 'fa-box'} text-[10px]"></i> ${c.name} <span class="opacity-70">(${counts[c.name] || 0})</span>
+                        </button>`;
+                    }).join('');
+            }
+
+            // Inventory Container
+            const container = document.getElementById('inventory-container');
+            if (!filtered.length) {
+                container.innerHTML = `<div class="bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center">
+                    <i class="fa-solid fa-box-open text-3xl text-slate-400 mb-3"></i>
+                    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Không tìm thấy linh kiện nào phù hợp.</p>
+                </div>`;
+                return;
+            }
+
+            const canEditQty = currentRole === 'editor' || currentRole === 'admin';
+            const canAdmin = currentRole === 'admin';
+
+            if (viewMode === 'table') {
+                container.innerHTML = `
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-x-auto">
+                    <table class="w-full text-left text-sm min-w-[680px]">
+                        <thead class="bg-slate-50 dark:bg-slate-700/50 text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold">Linh kiện</th>
+                                <th class="px-4 py-3 font-semibold">Chủng loại / Con</th>
+                                <th class="px-4 py-3 font-semibold">Kiểu chân</th>
+                                <th class="px-4 py-3 font-semibold">Vị trí</th>
+                                <th class="px-4 py-3 font-semibold text-center">Số lượng</th>
+                                ${canAdmin ? '<th class="px-4 py-3 font-semibold text-right">Thao tác</th>' : ''}
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60">
+                            ${filtered.map(p => {
+                                const meta = getCategoryMeta(p.category);
+                                const isLow = Number(p.qty) <= Number(p.minQty || 0);
+                                return `<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/30 transition">
+                                    <td class="px-4 py-3">
+                                        <p class="font-semibold text-slate-800 dark:text-slate-100">${p.name}</p>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400">${p.value || '-'}</p>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-medium ${colorClasses(meta.color)}">
+                                            <i class="fa-solid ${meta.icon || 'fa-box'} text-[9px]"></i> ${p.category}
+                                        </span>
+                                        ${p.subcategory ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${p.subcategory}</p>` : ''}
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-xs font-mono">${p.package || '-'}</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${p.location || '-'}</td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex items-center justify-center gap-2">
+                                            ${canEditQty ? `<button onclick="changeQty('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-rose-100 hover:text-rose-600 dark:hover:bg-rose-900/40 flex items-center justify-center text-xs transition"><i class="fa-solid fa-minus"></i></button>` : ''}
+                                            <span class="min-w-[2.5rem] text-center font-bold ${isLow ? 'text-amber-500' : ''}">${p.qty}</span>
+                                            ${canEditQty ? `<button onclick="changeQty('${p.id}', 1)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 hover:text-emerald-600 dark:hover:bg-emerald-900/40 flex items-center justify-center text-xs transition"><i class="fa-solid fa-plus"></i></button>` : ''}
+                                        </div>
+                                    </td>
+                                    ${canAdmin ? `<td class="px-4 py-3 text-right space-x-1">
+                                        <button onclick="editPart('${p.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30" title="Sửa"><i class="fa-solid fa-pen"></i></button>
+                                        <button onclick="deletePart('${p.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                                    </td>` : ''}
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>`;
+            } else {
+                container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${filtered.map(p => {
+                        const meta = getCategoryMeta(p.category);
+                        const isLow = Number(p.qty) <= Number(p.minQty || 0);
+                        return `<div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-medium ${colorClasses(meta.color)}">
+                                        ${p.category}
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-[11px] font-mono">${p.package || '-'}</span>
+                                </div>
+                                <h3 class="font-bold text-base mt-2">${p.name}</h3>
+                                ${p.subcategory ? `<p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium">${p.subcategory}</p>` : ''}
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${p.value || ''} • ${p.location || 'Chưa rõ vị trí'}</p>
+                            </div>
+                            <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-700">
+                                <div class="flex items-center gap-2">
+                                    ${canEditQty ? `<button onclick="changeQty('${p.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-rose-100 hover:text-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-minus"></i></button>` : ''}
+                                    <span class="min-w-[2.2rem] text-center text-lg font-bold ${isLow ? 'text-amber-500' : ''}">${p.qty}</span>
+                                    ${canEditQty ? `<button onclick="changeQty('${p.id}', 1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 hover:text-emerald-600 flex items-center justify-center text-xs"><i class="fa-solid fa-plus"></i></button>` : ''}
+                                </div>
+                                ${canAdmin ? `<div class="space-x-1">
+                                    <button onclick="editPart('${p.id}')" class="p-2 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30"><i class="fa-solid fa-pen"></i></button>
+                                    <button onclick="deletePart('${p.id}')" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30"><i class="fa-solid fa-trash"></i></button>
+                                </div>` : ''}
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>`;
+            }
+        }
+
+        // Quick Quantity Update
+        function changeQty(id, delta) {
+            if (currentRole === 'viewer') return;
+            const part = inventory.find(p => p.id === id);
+            if (!part) return;
+            part.qty = Math.max(0, (Number(part.qty) || 0) + delta);
+            saveInventoryLocal();
+            renderAll();
+            if (window.CloudSync) window.CloudSync.savePart(part);
+            if (window.GSheetSync && window.GSheetSync.url) window.GSheetSync.savePart(part);
+        }
+
+        // Part Modal
+        function openPartModal() {
+            populateCategorySelects();
+            document.getElementById('part-form').reset();
+            document.getElementById('part-id').value = '';
+            document.getElementById('part-modal-title').textContent = 'Thêm linh kiện mới';
+            onFormCategoryChange();
+            document.getElementById('part-modal').classList.remove('hidden');
+        }
+
+        function closePartModal() {
+            document.getElementById('part-modal').classList.add('hidden');
+        }
+
+        function onFormCategoryChange() {
+            const catName = document.getElementById('part-category').value;
+            const meta = getCategoryMeta(catName);
+
+            const subBox = document.getElementById('subcategory-suggestions');
+            subBox.innerHTML = (meta.subcategories || []).map(s =>
+                `<button type="button" onclick="document.getElementById('part-subcategory').value='${s.replace(/'/g, "\\'")}'" class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-[11px] hover:bg-indigo-100">${s}</button>`
+            ).join('');
+
+            const pkgBox = document.getElementById('package-suggestions');
+            pkgBox.innerHTML = (meta.packages || []).map(p =>
+                `<button type="button" onclick="document.getElementById('part-package').value='${p.replace(/'/g, "\\'")}'" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-mono hover:bg-slate-200 dark:hover:bg-slate-600">${p}</button>`
+            ).join('');
+        }
+
+        function editPart(id) {
+            const p = inventory.find(x => x.id === id);
+            if (!p) return;
+            populateCategorySelects();
+            document.getElementById('part-id').value = p.id;
+            document.getElementById('part-name').value = p.name;
+            document.getElementById('part-category').value = p.category;
+            onFormCategoryChange();
+            document.getElementById('part-subcategory').value = p.subcategory || '';
+            document.getElementById('part-package').value = p.package || '';
+            document.getElementById('part-value').value = p.value || '';
+            document.getElementById('part-location').value = p.location || '';
+            document.getElementById('part-qty').value = p.qty || 0;
+            document.getElementById('part-min-qty').value = p.minQty || 0;
+            document.getElementById('part-price').value = p.price || 0;
+            document.getElementById('part-modal-title').textContent = 'Chỉnh sửa linh kiện';
+            document.getElementById('part-modal').classList.remove('hidden');
+        }
+
+        function savePartForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('part-id').value || ('p_' + Date.now());
+            const part = {
+                id,
+                name: document.getElementById('part-name').value.trim(),
+                category: document.getElementById('part-category').value,
+                subcategory: document.getElementById('part-subcategory').value.trim(),
+                package: document.getElementById('part-package').value.trim(),
+                value: document.getElementById('part-value').value.trim(),
+                location: document.getElementById('part-location').value.trim(),
+                qty: Number(document.getElementById('part-qty').value) || 0,
+                minQty: Number(document.getElementById('part-min-qty').value) || 0,
+                price: Number(document.getElementById('part-price').value) || 0
+            };
+
+            const idx = inventory.findIndex(x => x.id === id);
+            if (idx >= 0) inventory[idx] = part;
+            else inventory.unshift(part);
+
+            saveInventoryLocal();
+            if (window.CloudSync) window.CloudSync.savePart(part);
+            if (window.GSheetSync && window.GSheetSync.url) window.GSheetSync.savePart(part);
+
+            populateSubcategoryFilter();
+            populatePackageFilter();
+            closePartModal();
+            renderAll();
+            showToast('Đã lưu linh kiện!');
+        }
+
+        function deletePart(id) {
+            inventory = inventory.filter(x => x.id !== id);
+            saveInventoryLocal();
+            if (window.CloudSync) window.CloudSync.deletePart(id);
+            if (window.GSheetSync && window.GSheetSync.url) window.GSheetSync.deletePart(id);
+            renderAll();
+            showToast('Đã xóa linh kiện', 'info');
+        }
+
+        // Category Modal
+        function openCategoryModal() {
+            renderCategoryList();
+            document.getElementById('category-modal').classList.remove('hidden');
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('category-modal').classList.add('hidden');
+        }
+
+        function renderCategoryList() {
+            const box = document.getElementById('category-list');
+            box.innerHTML = categories.map((c, idx) => `
+                <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold ${colorClasses(c.color)}">${c.name}</span>
+                        <button onclick="deleteCategory(${idx})" class="text-xs text-rose-500 hover:underline">Xóa</button>
+                    </div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">
+                        <strong>Phân loại con:</strong> ${(c.subcategories || []).join(', ') || 'Chưa có'}
+                    </div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">
+                        <strong>Kiểu chân:</strong> ${(c.packages || []).join(', ') || 'Chưa có'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addCategory() {
+            const name = document.getElementById('new-cat-name').value.trim();
+            if (!name) return showToast('Vui lòng nhập tên chủng loại!', 'error');
+            if (categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+                return showToast('Chủng loại này đã tồn tại!', 'error');
+            }
+            const subs = document.getElementById('new-cat-subs').value.split(',').map(s => s.trim()).filter(Boolean);
+            const pkgs = document.getElementById('new-cat-pkgs').value.split(',').map(s => s.trim()).filter(Boolean);
+            const color = document.getElementById('new-cat-color').value;
+            categories.push({ name, color, icon: 'fa-box', subcategories: subs, packages: pkgs });
+            saveCategories();
+            document.getElementById('new-cat-name').value = '';
+            document.getElementById('new-cat-subs').value = '';
+            document.getElementById('new-cat-pkgs').value = '';
+            populateCategorySelects();
+            renderCategoryList();
+            renderAll();
+            showToast('Đã thêm chủng loại mới!');
+        }
+
+        function deleteCategory(idx) {
+            if (categories.length <= 1) return showToast('Cần giữ ít nhất 1 chủng loại!', 'error');
+            categories.splice(idx, 1);
+            saveCategories();
+            populateCategorySelects();
+            renderCategoryList();
+            renderAll();
+            showToast('Đã xóa chủng loại', 'info');
+        }
+
+        // Sync Modal & Share Link
+        function openSyncModal() {
+            updateRoleUI();
+            const input = document.getElementById('gsheet-url-input');
+            if (input) input.value = localStorage.getItem(GSHEET_URL_KEY) || '';
+            document.getElementById('sync-modal').classList.remove('hidden');
+        }
+        function closeSyncModal() {
+            document.getElementById('sync-modal').classList.add('hidden');
+        }
+
+        function copyShareLink(role) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('role', role);
+            const gsheetUrl = localStorage.getItem(GSHEET_URL_KEY);
+            if (gsheetUrl) url.searchParams.set('sheet', gsheetUrl);
+            const temp = document.createElement('input');
+            temp.value = url.toString();
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`Đã copy link chia sẻ (${role === 'admin' ? 'Toàn quyền' : 'Cập nhật SL'})!`);
+        }
+
+        // Google Sheets Sync Functions
+        window.GSheetSync = {
+            url: urlParams.get('sheet') || localStorage.getItem(GSHEET_URL_KEY) || '',
+            init: function() {
+                if (urlParams.get('sheet')) {
+                    localStorage.setItem(GSHEET_URL_KEY, urlParams.get('sheet'));
+                }
+                if (this.url) {
+                    this.pullAll();
+                }
+            },
+            pullAll: async function() {
+                if (!this.url) return;
+                try {
+                    updateSyncUI(false, 'Google Sheet', 'Đang tải Sheet...');
+                    const res = await fetch(this.url + (this.url.includes('?') ? '&' : '?') + 'action=get');
+                    const data = await res.json();
+                    if (data && Array.isArray(data.inventory)) {
+                        inventory = data.inventory;
+                        saveInventoryLocal();
+                    }
+                    if (data && Array.isArray(data.categories) && data.categories.length > 0) {
+                        categories = data.categories;
+                        saveCategoriesLocal();
+                        populateCategorySelects();
+                    }
+                    populateSubcategoryFilter();
+                    populatePackageFilter();
+                    renderAll();
+                    updateSyncUI(true, 'Google Sheet', 'Đã đồng bộ Sheet');
+                } catch (err) {
+                    console.error('Lỗi tải Google Sheet:', err);
+                    updateSyncUI(false, 'Google Sheet', 'Lỗi kết nối Sheet');
+                }
+            },
+            pushAll: async function() {
+                if (!this.url) return;
+                try {
+                    await fetch(this.url, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'syncAll', inventory, categories })
+                    });
+                    updateSyncUI(true, 'Google Sheet', 'Đã đồng bộ Sheet');
+                } catch (err) {
+                    console.error('Lỗi đẩy Google Sheet:', err);
+                }
+            },
+            savePart: async function(part) {
+                if (!this.url) return;
+                try {
+                    await fetch(this.url, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'upsert', part })
+                    });
+                } catch (err) {
+                    console.error('Lỗi lưu linh kiện lên Sheet:', err);
+                }
+            },
+            deletePart: async function(id) {
+                if (!this.url) return;
+                try {
+                    await fetch(this.url, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'delete', id })
+                    });
+                } catch (err) {
+                    console.error('Lỗi xóa linh kiện trên Sheet:', err);
+                }
+            }
+        };
+
+        function saveGSheetUrl() {
+            const url = (document.getElementById('gsheet-url-input').value || '').trim();
+            if (!url) {
+                localStorage.removeItem(GSHEET_URL_KEY);
+                window.GSheetSync.url = '';
+                updateSyncUI(false, null, 'Chế độ cục bộ (offline)');
+                showToast('Đã ngắt kết nối Google Sheets', 'info');
+                return;
+            }
+            localStorage.setItem(GSHEET_URL_KEY, url);
+            window.GSheetSync.url = url;
+            window.GSheetSync.pullAll();
+            showToast('Đã kết nối và đang tải từ Google Sheets!');
+        }
+
+        function pushAllToGSheet() {
+            if (!window.GSheetSync.url) {
+                return showToast('Vui lòng dán link Web App trước!', 'error');
+            }
+            window.GSheetSync.pushAll();
+            showToast('Đã đẩy toàn bộ dữ liệu lên Google Sheets!');
+        }
+
+        function copyAppsScriptCode() {
+            const code = `const SHEET_PARTS = 'LinhKien';
+const SHEET_META = 'DanhMuc';
+
+function getOrCreateSheet(name, headers) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    if (headers) sh.appendRow(headers);
+  }
+  return sh;
+}
+
+function doGet(e) {
+  const shParts = getOrCreateSheet(SHEET_PARTS, ['id','name','category','subcategory','package','value','location','qty','minQty','price']);
+  const rows = shParts.getDataRange().getValues();
+  const inventory = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r[0]) continue;
+    inventory.push({
+      id: String(r[0]), name: String(r[1]), category: String(r[2]),
+      subcategory: String(r[3]), package: String(r[4]), value: String(r[5]),
+      location: String(r[6]), qty: Number(r[7]) || 0, minQty: Number(r[8]) || 0, price: Number(r[9]) || 0
+    });
+  }
+  const shMeta = getOrCreateSheet(SHEET_META, ['json']);
+  const metaVal = shMeta.getRange('A2').getValue();
+  const categories = metaVal ? JSON.parse(metaVal) : [];
+  return ContentService.createTextOutput(JSON.stringify({ inventory, categories }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const data = JSON.parse(e.postData.contents);
+  const shParts = getOrCreateSheet(SHEET_PARTS, ['id','name','category','subcategory','package','value','location','qty','minQty','price']);
+  if (data.action === 'syncAll') {
+    shParts.clearContents();
+    shParts.appendRow(['id','name','category','subcategory','package','value','location','qty','minQty','price']);
+    (data.inventory || []).forEach(p => {
+      shParts.appendRow([p.id, p.name, p.category, p.subcategory || '', p.package || '', p.value || '', p.location || '', p.qty, p.minQty || 0, p.price || 0]);
+    });
+    if (data.categories) {
+      const shMeta = getOrCreateSheet(SHEET_META, ['json']);
+      shMeta.getRange('A2').setValue(JSON.stringify(data.categories));
+    }
+  } else if (data.action === 'upsert' && data.part) {
+    const p = data.part;
+    const rows = shParts.getDataRange().getValues();
+    let found = -1;
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]) === String(p.id)) { found = i + 1; break; }
+    }
+    const rowData = [p.id, p.name, p.category, p.subcategory || '', p.package || '', p.value || '', p.location || '', p.qty, p.minQty || 0, p.price || 0];
+    if (found > 0) shParts.getRange(found, 1, 1, 10).setValues([rowData]);
+    else shParts.appendRow(rowData);
+  } else if (data.action === 'delete' && data.id) {
+    const rows = shParts.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]) === String(data.id)) { shParts.deleteRow(i + 1); break; }
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+            const temp = document.createElement('textarea');
+            temp.value = code;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Đã copy mã Google Apps Script!');
+        }
+        function closeSyncModal() {
+            document.getElementById('sync-modal').classList.add('hidden');
+        }
+
+        function copyShareLink(role) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('role', role);
+            const temp = document.createElement('input');
+            temp.value = url.toString();
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`Đã copy link chia sẻ (${role === 'admin' ? 'Toàn quyền' : 'Cập nhật SL'})!`);
+        }
+
+        // Export / Import JSON & CSV
+        function exportJSON() {
+            const data = JSON.stringify({ categories, inventory }, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'electrovault-backup.json';
+            a.click();
+            showToast('Đã xuất file JSON!');
+        }
+
+        function exportCSV() {
+            const headers = ['ID', 'Tên', 'Chủng loại', 'Phân loại con', 'Kiểu chân', 'Thông số', 'Vị trí', 'Số lượng', 'Giá'];
+            const rows = inventory.map(p => [p.id, p.name, p.category, p.subcategory || '', p.package || '', p.value || '', p.location || '', p.qty, p.price || 0].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+            const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'electrovault-inventory.csv';
+            a.click();
+            showToast('Đã xuất file CSV!');
+        }
+
+        function importJSON(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (Array.isArray(parsed.categories)) categories = parsed.categories;
+                    if (Array.isArray(parsed.inventory)) inventory = parsed.inventory;
+                    saveCategories();
+                    saveInventoryLocal();
+                    populateCategorySelects();
+                    populateSubcategoryFilter();
+                    populatePackageFilter();
+                    renderAll();
+                    showToast('Đã khôi phục dữ liệu từ file JSON!');
+                } catch (err) {
+                    showToast('File JSON không hợp lệ!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Initial Boot
+        initTheme();
+        loadLocalData();
+        populateCategorySelects();
+        populateSubcategoryFilter();
+        populatePackageFilter();
+        updateRoleUI();
+        renderAll();
+        window.GSheetSync.init();
+    </script>
+
+    <!-- Firebase Real-time Sync Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        window.CloudSync = {
+            enabled: false,
+            db: null,
+            auth: null,
+            user: null,
+            appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id',
+            _seededParts: false,
+            _seededMeta: false,
+
+            init: async function() {
+                if (typeof __firebase_config === 'undefined') {
+                    updateSyncUI(false, null, 'Chế độ cục bộ (offline)');
+                    return;
+                }
+                try {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    this.db = getFirestore(app);
+                    this.auth = getAuth(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
+                        this.user = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(this.auth);
+                        this.user = cred.user;
+                    }
+
+                    if (!this.user) {
+                        updateSyncUI(false, null, 'Chưa xác thực');
+                        return;
+                    }
+
+                    this.enabled = true;
+                    updateSyncUI(true, this.user.uid, 'Đã kết nối đồng bộ');
+
+                    // Listen for inventory changes
+                    const partsCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'electrovault_parts');
+                    onSnapshot(partsCol, (snapshot) => {
+                        if (snapshot.empty) {
+                            if (inventory.length > 0 && !this._seededParts) {
+                                this._seededParts = true;
+                                inventory.forEach(item => this.savePart(item));
+                            }
+                            renderAll();
+                            return;
+                        }
+                        const cloudParts = [];
+                        snapshot.forEach(d => {
+                            const data = d.data();
+                            if (data && data.id) cloudParts.push(data);
+                        });
+                        if (cloudParts.length > 0) {
+                            inventory = cloudParts;
+                            saveInventoryLocal();
+                        }
+                        populateSubcategoryFilter();
+                        populatePackageFilter();
+                        renderAll();
+                    }, (error) => {
+                        console.error("Lỗi đồng bộ linh kiện:", error);
+                        updateSyncUI(false, this.user?.uid, 'Lỗi đồng bộ kho');
+                    });
+
+                    // Listen for categories metadata
+                    const metaDoc = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'electrovault_meta', 'config');
+                    onSnapshot(metaDoc, (snap) => {
+                        if (snap.exists()) {
+                            const data = snap.data();
+                            if (Array.isArray(data.categories) && data.categories.length > 0) {
+                                categories = data.categories;
+                                saveCategoriesLocal();
+                                populateCategorySelects();
+                                populateSubcategoryFilter();
+                                populatePackageFilter();
+                                renderAll();
+                            }
+                        } else if (!this._seededMeta) {
+                            this._seededMeta = true;
+                            this.saveMeta();
+                        }
+                    }, (error) => {
+                        console.error("Lỗi đồng bộ danh mục:", error);
+                    });
+
+                } catch (err) {
+                    console.error("Khởi tạo CloudSync thất bại:", err);
+                    updateSyncUI(false, null, 'Lỗi kết nối (chạy tạm trên máy)');
+                }
+            },
+
+            savePart: async function(part) {
+                if (!this.enabled || !this.user) return;
+                try {
+                    const ref = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'electrovault_parts', part.id);
+                    await setDoc(ref, part);
+                } catch (e) {
+                    console.error("Lỗi lưu linh kiện lên Cloud:", e);
+                }
+            },
+
+            deletePart: async function(partId) {
+                if (!this.enabled || !this.user) return;
+                try {
+                    const ref = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'electrovault_parts', partId);
+                    await deleteDoc(ref);
+                } catch (e) {
+                    console.error("Lỗi xóa linh kiện trên Cloud:", e);
+                }
+            },
+
+            saveMeta: async function() {
+                if (!this.enabled || !this.user) return;
+                try {
+                    const ref = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'electrovault_meta', 'config');
+                    await setDoc(ref, { categories });
+                } catch (e) {
+                    console.error("Lỗi lưu cấu hình lên Cloud:", e);
+                }
+            }
+        };
+
+        window.CloudSync.init();
+    </script>
+</body>
+</html>
