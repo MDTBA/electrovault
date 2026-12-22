@@ -104,8 +104,8 @@
     <!-- Main Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-        <!-- Dashboard Stats -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Dashboard Stats (3 cards - đã ẩn Giá trị ước tính) -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm">
                 <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Tổng mã linh kiện</p>
                 <p id="stat-total-items" class="text-2xl font-bold mt-1">0</p>
@@ -117,10 +117,6 @@
             <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm">
                 <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Sắp hết hàng</p>
                 <p id="stat-low-stock" class="text-2xl font-bold mt-1 text-amber-500">0</p>
-            </div>
-            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm">
-                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Giá trị ước tính</p>
-                <p id="stat-total-value" class="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">0 đ</p>
             </div>
         </section>
 
@@ -224,11 +220,6 @@
                     <div>
                         <label class="block text-xs font-semibold mb-1">Cảnh báo khi dưới</label>
                         <input id="part-min-qty" type="number" min="0" value="5" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold mb-1">Đơn giá ước tính (VNĐ)</label>
-                        <input id="part-price" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-700">
@@ -392,11 +383,11 @@
         ];
 
         const SAMPLE_DATA = [
-            { id: 'p1', name: 'Tụ hóa 100uF 25V', category: 'Tụ điện', subcategory: 'Tụ hóa (Electrolytic)', package: 'Radial THT', value: '100uF 25V', location: 'Hộp A1', qty: 45, minQty: 10, price: 800 },
-            { id: 'p2', name: 'Tụ gốm 104 (100nF)', category: 'Tụ điện', subcategory: 'Tụ gốm (Ceramic)', package: '0805', value: '100nF 50V', location: 'Sách SMD 0805', qty: 200, minQty: 30, price: 150 },
-            { id: 'p3', name: 'Điện trở 10kΩ 1%', category: 'Điện trở', subcategory: 'Trở dán SMD', package: '0805', value: '10kΩ 1/8W', location: 'Sách SMD 0805', qty: 150, minQty: 20, price: 100 },
-            { id: 'p4', name: 'IC LM2596-5.0', category: 'IC', subcategory: 'Nguồn (LDO/Buck/Boost)', package: 'TO-220', value: 'Buck 3A 5V', location: 'Hộp IC-1', qty: 4, minQty: 5, price: 12000 },
-            { id: 'p5', name: 'STM32F103C8T6', category: 'IC', subcategory: 'Vi điều khiển (MCU)', package: 'LQFP-48', value: 'ARM Cortex-M3 72MHz', location: 'Hộp MCU', qty: 8, minQty: 3, price: 42000 }
+            { id: 'p1', name: 'Tụ hóa 100uF 25V', category: 'Tụ điện', subcategory: 'Tụ hóa (Electrolytic)', package: 'Radial THT', value: '100uF 25V', location: 'Hộp A1', qty: 45, minQty: 10 },
+            { id: 'p2', name: 'Tụ gốm 104 (100nF)', category: 'Tụ điện', subcategory: 'Tụ gốm (Ceramic)', package: '0805', value: '100nF 50V', location: 'Sách SMD 0805', qty: 200, minQty: 30 },
+            { id: 'p3', name: 'Điện trở 10kΩ 1%', category: 'Điện trở', subcategory: 'Trở dán SMD', package: '0805', value: '10kΩ 1/8W', location: 'Sách SMD 0805', qty: 150, minQty: 20 },
+            { id: 'p4', name: 'IC LM2596-5.0', category: 'IC', subcategory: 'Nguồn (LDO/Buck/Boost)', package: 'TO-220', value: 'Buck 3A 5V', location: 'Hộp IC-1', qty: 4, minQty: 5 },
+            { id: 'p5', name: 'STM32F103C8T6', category: 'IC', subcategory: 'Vi điều khiển (MCU)', package: 'LQFP-48', value: 'ARM Cortex-M3 72MHz', location: 'Hộp MCU', qty: 8, minQty: 3 }
         ];
 
         let categories = [];
@@ -631,12 +622,10 @@
             // Stats
             const totalQty = inventory.reduce((s, p) => s + (Number(p.qty) || 0), 0);
             const lowCount = inventory.filter(p => Number(p.qty) <= Number(p.minQty || 0)).length;
-            const totalVal = inventory.reduce((s, p) => s + (Number(p.qty) || 0) * (Number(p.price) || 0), 0);
 
             document.getElementById('stat-total-items').textContent = inventory.length;
             document.getElementById('stat-total-qty').textContent = totalQty.toLocaleString('vi-VN');
             document.getElementById('stat-low-stock').textContent = lowCount;
-            document.getElementById('stat-total-value').textContent = totalVal.toLocaleString('vi-VN') + ' đ';
 
             // Category Chips
             const chipBox = document.getElementById('category-chips');
@@ -803,7 +792,6 @@
             document.getElementById('part-location').value = p.location || '';
             document.getElementById('part-qty').value = p.qty || 0;
             document.getElementById('part-min-qty').value = p.minQty || 0;
-            document.getElementById('part-price').value = p.price || 0;
             document.getElementById('part-modal-title').textContent = 'Chỉnh sửa linh kiện';
             document.getElementById('part-modal').classList.remove('hidden');
         }
@@ -820,8 +808,7 @@
                 value: document.getElementById('part-value').value.trim(),
                 location: document.getElementById('part-location').value.trim(),
                 qty: Number(document.getElementById('part-qty').value) || 0,
-                minQty: Number(document.getElementById('part-min-qty').value) || 0,
-                price: Number(document.getElementById('part-price').value) || 0
+                minQty: Number(document.getElementById('part-min-qty').value) || 0
             };
 
             const idx = inventory.findIndex(x => x.id === id);
@@ -978,6 +965,7 @@
                     updateSyncUI(true, 'Google Sheet', 'Đã đồng bộ Sheet');
                 } catch (err) {
                     console.error('Lỗi đẩy Google Sheet:', err);
+                    showToast('Lỗi đẩy dữ liệu lên Sheet!', 'error');
                 }
             },
             savePart: async function(part) {
@@ -989,8 +977,10 @@
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({ action: 'upsert', part })
                     });
+                    updateSyncUI(true, 'Google Sheet', 'Đã lưu lên Sheet');
                 } catch (err) {
                     console.error('Lỗi lưu linh kiện lên Sheet:', err);
+                    showToast('Lỗi lưu lên Sheet!', 'error');
                 }
             },
             deletePart: async function(id) {
@@ -1046,7 +1036,7 @@ function getOrCreateSheet(name, headers) {
 }
 
 function doGet(e) {
-  const shParts = getOrCreateSheet(SHEET_PARTS, ['id','name','category','subcategory','package','value','location','qty','minQty','price']);
+  const shParts = getOrCreateSheet(SHEET_PARTS, ['id','name','category','subcategory','package','value','location','qty','minQty']);
   const rows = shParts.getDataRange().getValues();
   const inventory = [];
   for (let i = 1; i < rows.length; i++) {
@@ -1055,7 +1045,7 @@ function doGet(e) {
     inventory.push({
       id: String(r[0]), name: String(r[1]), category: String(r[2]),
       subcategory: String(r[3]), package: String(r[4]), value: String(r[5]),
-      location: String(r[6]), qty: Number(r[7]) || 0, minQty: Number(r[8]) || 0, price: Number(r[9]) || 0
+      location: String(r[6]), qty: Number(r[7]) || 0, minQty: Number(r[8]) || 0
     });
   }
   const shMeta = getOrCreateSheet(SHEET_META, ['json']);
@@ -1067,12 +1057,12 @@ function doGet(e) {
 
 function doPost(e) {
   const data = JSON.parse(e.postData.contents);
-  const shParts = getOrCreateSheet(SHEET_PARTS, ['id','name','category','subcategory','package','value','location','qty','minQty','price']);
+  const shParts = getOrCreateSheet(SHEET_PARTS, ['id','name','category','subcategory','package','value','location','qty','minQty']);
   if (data.action === 'syncAll') {
     shParts.clearContents();
-    shParts.appendRow(['id','name','category','subcategory','package','value','location','qty','minQty','price']);
+    shParts.appendRow(['id','name','category','subcategory','package','value','location','qty','minQty']);
     (data.inventory || []).forEach(p => {
-      shParts.appendRow([p.id, p.name, p.category, p.subcategory || '', p.package || '', p.value || '', p.location || '', p.qty, p.minQty || 0, p.price || 0]);
+      shParts.appendRow([p.id, p.name, p.category, p.subcategory || '', p.package || '', p.value || '', p.location || '', p.qty, p.minQty || 0]);
     });
     if (data.categories) {
       const shMeta = getOrCreateSheet(SHEET_META, ['json']);
@@ -1085,8 +1075,8 @@ function doPost(e) {
     for (let i = 1; i < rows.length; i++) {
       if (String(rows[i][0]) === String(p.id)) { found = i + 1; break; }
     }
-    const rowData = [p.id, p.name, p.category, p.subcategory || '', p.package || '', p.value || '', p.location || '', p.qty, p.minQty || 0, p.price || 0];
-    if (found > 0) shParts.getRange(found, 1, 1, 10).setValues([rowData]);
+    const rowData = [p.id, p.name, p.category, p.subcategory || '', p.package || '', p.value || '', p.location || '', p.qty, p.minQty || 0];
+    if (found > 0) shParts.getRange(found, 1, 1, 9).setValues([rowData]);
     else shParts.appendRow(rowData);
   } else if (data.action === 'delete' && data.id) {
     const rows = shParts.getDataRange().getValues();
@@ -1105,21 +1095,6 @@ function doPost(e) {
             document.body.removeChild(temp);
             showToast('Đã copy mã Google Apps Script!');
         }
-        function closeSyncModal() {
-            document.getElementById('sync-modal').classList.add('hidden');
-        }
-
-        function copyShareLink(role) {
-            const url = new URL(window.location.href);
-            url.searchParams.set('role', role);
-            const temp = document.createElement('input');
-            temp.value = url.toString();
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
-            showToast(`Đã copy link chia sẻ (${role === 'admin' ? 'Toàn quyền' : 'Cập nhật SL'})!`);
-        }
 
         // Export / Import JSON & CSV
         function exportJSON() {
@@ -1133,8 +1108,8 @@ function doPost(e) {
         }
 
         function exportCSV() {
-            const headers = ['ID', 'Tên', 'Chủng loại', 'Phân loại con', 'Kiểu chân', 'Thông số', 'Vị trí', 'Số lượng', 'Giá'];
-            const rows = inventory.map(p => [p.id, p.name, p.category, p.subcategory || '', p.package || '', p.value || '', p.location || '', p.qty, p.price || 0].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+            const headers = ['ID', 'Tên', 'Chủng loại', 'Phân loại con', 'Kiểu chân', 'Thông số', 'Vị trí', 'Số lượng'];
+            const rows = inventory.map(p => [p.id, p.name, p.category, p.subcategory || '', p.package || '', p.value || '', p.location || '', p.qty].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
             const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
